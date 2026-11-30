@@ -1,0 +1,61 @@
+{% load i18n %}
+<section class="player" id="player" hidden aria-label="{% trans 'Audio player' %}" data-persist="{{ persist|default:'1' }}" data-standalone="{{ standalone|default:'0' }}">
+    <div class="player-inner">
+        <div class="player-now">
+            <div class="player-disc" id="playerDisc" data-tone="reference" aria-hidden="true"><span></span></div>
+            <div class="player-meta">
+                <div class="player-title" id="playerTitle">—</div>
+                <div class="player-sub">
+                    <span class="tone-chip" id="playerLabel" data-tone="reference"></span>
+                    <span class="player-context" id="playerContext"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="player-center">
+            <div class="player-controls">
+                <button type="button" class="player-btn player-btn--skip" data-act="back" aria-label="{% trans 'Back 10 seconds' %}" title="{% trans 'Back 10 seconds' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg>
+                    <span>10</span>
+                </button>
+                <button type="button" class="player-btn" data-act="prev" aria-label="{% trans 'Previous' %}" title="{% trans 'Previous' %}">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+                </button>
+                <button type="button" class="player-btn player-btn--main" data-act="toggle" aria-label="{% trans 'Play' %}" id="playerToggle">
+                    <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+                    <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+                    <svg class="i-load" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+                </button>
+                <button type="button" class="player-btn" data-act="next" aria-label="{% trans 'Next' %}" title="{% trans 'Next' %}">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+                </button>
+                <button type="button" class="player-btn player-btn--skip" data-act="fwd" aria-label="{% trans 'Forward 10 seconds' %}" title="{% trans 'Forward 10 seconds' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+                    <span>10</span>
+                </button>
+            </div>
+            <div class="player-timeline">
+                <span class="player-time" id="playerCurrent">0:00</span>
+                <div class="player-wave" id="playerWave" role="slider" tabindex="0" aria-label="{% trans 'Seek' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <canvas id="playerCanvas"></canvas>
+                    <div class="player-wave-hover" id="playerHover"></div>
+                </div>
+                <span class="player-time" id="playerDuration">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-tools">
+            <button type="button" class="player-tool player-speed" data-act="speed" title="{% trans 'Playback speed' %}" id="playerSpeed">1×</button>
+            <button type="button" class="player-tool" data-act="loop" aria-pressed="false" title="{% trans 'Repeat' %}" id="playerLoop">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <a class="player-tool" id="playerDownload" href="#" download title="{% trans 'Download' %}" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </a>
+            <button type="button" class="player-tool" data-act="close" title="{% trans 'Close player' %}" aria-label="{% trans 'Close player' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+    <audio id="playerAudio" preload="metadata"></audio>
+</section>

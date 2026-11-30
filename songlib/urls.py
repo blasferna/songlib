@@ -63,6 +63,7 @@ urlpatterns = [
     # Songs
     path("songs/", views.song_list, name="song_list"),
     path("songs/create/", views.song_create, name="song_create"),
+    path("songs/<int:pk>/", views.song_detail, name="song_detail"),
     path("songs/<int:pk>/edit/", views.song_edit, name="song_edit"),
     path("songs/<int:pk>/delete/", views.song_delete, name="song_delete"),
     path("songs/<int:pk>/print/", views.song_print, name="song_print"),
@@ -123,6 +124,31 @@ urlpatterns = [
         "setlist/<int:setlist_id>/reader/sw.js",
         views.setlist_reader_sw,
         name="setlist_reader_sw",
+    ),
+    # Recordings
+    path("recordings/", views.recording_list, name="recording_list"),
+    path("recordings/upload/", views.recording_upload, name="recording_upload"),
+    path(
+        "recordings/<int:pk>/upload-local/",
+        views.recording_upload_local,
+        name="recording_upload_local",
+    ),
+    path(
+        "recordings/<int:pk>/complete/",
+        views.recording_complete,
+        name="recording_complete",
+    ),
+    path("recordings/<int:pk>/stream/", views.recording_stream, name="recording_stream"),
+    path("recordings/<int:pk>/edit/", views.recording_edit, name="recording_edit"),
+    path("recordings/<int:pk>/delete/", views.recording_delete, name="recording_delete"),
+    # Share links (secret, revocable, public)
+    path("share/create/", views.sharelink_create, name="sharelink_create"),
+    path("share/<str:token>/revoke/", views.sharelink_revoke, name="sharelink_revoke"),
+    path("share/<str:token>/", views.share_detail, name="share_detail"),
+    path(
+        "share/<str:token>/play/<int:rec_pk>/",
+        views.share_stream,
+        name="share_stream",
     ),
     # API & Admin
     path("api/", include(router.urls)),

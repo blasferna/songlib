@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SongLib 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-26 19:15+0000\n"
+"POT-Creation-Date: 2026-11-30 11:11+0000\n"
 "PO-Revision-Date: 2024-01-01 00:00+0000\n"
 "Last-Translator: SongLib\n"
 "Language-Team: Spanish\n"
@@ -16,17 +16,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app/admin.py:64 app/admin.py:66 templates/app/setlist_form.html:238
-#: templates/app/setlist_list.html:154
+#: app/admin.py:75 app/admin.py:77 templates/app/setlist_form.html:297
+#: templates/app/setlist_list.html:240 templates/app/song_detail.html:192
+#: templates/app/song_form.html:73 templates/app/song_list.html:112
+#: templates/app/song_print.html:146
 msgid "Print"
 msgstr "Imprimir"
 
-#: app/admin.py:70 app/admin.py:71
+#: app/admin.py:81 app/admin.py:82
 msgid "Export as TXT"
 msgstr "Exportar como TXT"
 
-#: app/admin.py:75 app/admin.py:76 templates/app/setlist_form.html:239
-#: templates/app/setlist_list.html:158
+#: app/admin.py:86 app/admin.py:87 templates/app/setlist_form.html:301
+#: templates/app/setlist_list.html:217 templates/app/setlist_list.html:219
 msgid "Reader"
 msgstr "Visor"
 
@@ -34,9 +36,9 @@ msgstr "Visor"
 msgid "Email"
 msgstr "Correo electrónico"
 
-#: app/forms.py:22 app/models.py:130 templates/app/song_form.html:205
-#: templates/app/song_list.html:36 templates/app/tag_list.html:4
-#: templates/app/tag_list.html:65 templates/base.html:721
+#: app/forms.py:22 app/models.py:138 templates/app/song_form.html:111
+#: templates/app/song_list.html:87 templates/app/tag_list.html:4
+#: templates/app/tag_list.html:65 templates/base.html:60
 msgid "Tags"
 msgstr "Etiquetas"
 
@@ -53,291 +55,495 @@ msgstr "Usuario"
 msgid "Enter username…"
 msgstr "Ingrese nombre de usuario…"
 
-#: app/forms.py:117 app/models.py:13
+#: app/forms.py:117 app/models.py:21
 msgid "Admin"
 msgstr "Administrador"
 
-#: app/forms.py:117 app/models.py:14
+#: app/forms.py:117 app/models.py:22
 msgid "Member"
 msgstr "Miembro"
 
-#: app/forms.py:119 templates/app/organization_members.html:48
+#: app/forms.py:119 templates/app/organization_members.html:102
 msgid "Role"
 msgstr "Rol"
 
-#: app/models.py:8
+#: app/forms.py:146
+msgid "—"
+msgstr "—"
+
+#: app/forms.py:152 templates/app/includes/_uploader.js:22
+#: templates/app/setlist_form.html:433 templates/app/share_detail.html:230
+msgid "Full show"
+msgstr "Show completo"
+
+#: app/forms.py:161
+msgid "Choose the song this recording belongs to."
+msgstr "Elige la canción a la que pertenece esta grabación."
+
+#: app/models.py:16
 msgid "English (C, D, E…)"
 msgstr "Inglés (C, D, E…)"
 
-#: app/models.py:9
+#: app/models.py:17
 msgid "Latin (Do, Re, Mi…)"
 msgstr "Latino (Do, Re, Mi…)"
 
-#: app/models.py:19 app/models.py:105 app/models.py:120
+#: app/models.py:27 app/models.py:113 app/models.py:128
 msgid "name"
 msgstr "nombre"
 
-#: app/models.py:20
+#: app/models.py:28
 msgid "slug"
 msgstr "slug"
 
-#: app/models.py:26
+#: app/models.py:34 app/models.py:394
 msgid "created by"
 msgstr "creado por"
 
-#: app/models.py:28
+#: app/models.py:36 app/models.py:291 app/models.py:396
 msgid "created at"
 msgstr "creado en"
 
-#: app/models.py:45
+#: app/models.py:53
 msgid "Organization"
 msgstr "Organización"
 
-#: app/models.py:46 templates/app/organization_list.html:4
-#: templates/app/organization_list.html:8 templates/base.html:733
+#: app/models.py:54 templates/app/organization_list.html:4
+#: templates/app/organization_list.html:8 templates/base.html:77
 msgid "Organizations"
 msgstr "Organizaciones"
 
-#: app/models.py:55 app/models.py:86
+#: app/models.py:63 app/models.py:94
 msgid "user"
 msgstr "usuario"
 
-#: app/models.py:61 app/models.py:107 app/models.py:122 app/models.py:148
-#: app/models.py:169
+#: app/models.py:69 app/models.py:115 app/models.py:130 app/models.py:156
+#: app/models.py:177 app/models.py:245 app/models.py:360
 msgid "organization"
 msgstr "organización"
 
-#: app/models.py:64
+#: app/models.py:72
 msgid "role"
 msgstr "rol"
 
-#: app/models.py:66
+#: app/models.py:74
 msgid "joined at"
 msgstr "fecha de ingreso"
 
-#: app/models.py:69
+#: app/models.py:77
 msgid "Membership"
 msgstr "Membresía"
 
-#: app/models.py:70
+#: app/models.py:78
 msgid "Memberships"
 msgstr "Membresías"
 
-#: app/models.py:93
+#: app/models.py:101
 msgid "active organization"
 msgstr "organización activa"
 
-#: app/models.py:97
+#: app/models.py:105
 msgid "User profile"
 msgstr "Perfil de usuario"
 
-#: app/models.py:98
+#: app/models.py:106
 msgid "User profiles"
 msgstr "Perfiles de usuario"
 
-#: app/models.py:114 templates/app/song_form.html:186
-#: templates/app/song_list.html:34
+#: app/models.py:122 templates/app/song_form.html:92
+#: templates/app/song_list.html:85
 msgid "Category"
 msgstr "Categoría"
 
-#: app/models.py:115 templates/app/category_list.html:4
-#: templates/app/category_list.html:8 templates/base.html:717
+#: app/models.py:123 templates/app/category_list.html:4
+#: templates/app/category_list.html:8 templates/base.html:56
 msgid "Categories"
 msgstr "Categorías"
 
-#: app/models.py:129
+#: app/models.py:137
 msgid "Tag"
 msgstr "Etiqueta"
 
-#: app/models.py:135 app/models.py:160
+#: app/models.py:143 app/models.py:168 app/models.py:263
 msgid "title"
 msgstr "título"
 
-#: app/models.py:137
+#: app/models.py:145
 msgid "category"
 msgstr "categoría"
 
-#: app/models.py:140
+#: app/models.py:148
 msgid "lyrics"
 msgstr "letras"
 
-#: app/models.py:141
+#: app/models.py:149
 msgid "Use ChordPro format: [Am]word [G]word. Chords are optional."
-msgstr "Usa formato ChordPro: [Am]palabra [G]palabra. Los acordes son opcionales."
+msgstr ""
+"Usa formato ChordPro: [Am]palabra [G]palabra. Los acordes son opcionales."
 
-#: app/models.py:144
+#: app/models.py:152
 msgid "original key"
 msgstr "tonalidad original"
 
-#: app/models.py:155 templates/app/setlist_form.html:302
+#: app/models.py:163 templates/app/includes/_uploader.js:21
+#: templates/app/recording_form.html:58 templates/app/setlist_form.html:377
 msgid "Song"
 msgstr "Canción"
 
-#: app/models.py:156 templates/app/category_list.html:37
-#: templates/app/setlist_form.html:281 templates/app/song_list.html:4
-#: templates/app/song_list.html:8 templates/base.html:713
+#: app/models.py:164 templates/app/category_list.html:37
+#: templates/app/setlist_form.html:348 templates/app/song_detail.html:163
+#: templates/app/song_list.html:4 templates/app/song_list.html:53
+#: templates/base.html:52
 msgid "Songs"
 msgstr "Canciones"
 
-#: app/models.py:161
+#: app/models.py:169
 msgid "date"
 msgstr "fecha"
 
-#: app/models.py:163
+#: app/models.py:171
 msgid "chord notation"
 msgstr "notación de acordes"
 
-#: app/models.py:176
+#: app/models.py:184
 msgid "Set list"
 msgstr "Repertorio"
 
-#: app/models.py:177
+#: app/models.py:185
 msgid "Set lists"
 msgstr "Repertorios"
 
-#: app/models.py:184
+#: app/models.py:192
 msgid "order"
 msgstr "orden"
 
-#: app/models.py:185
+#: app/models.py:193 app/models.py:253 app/models.py:376
 msgid "song"
 msgstr "canción"
 
-#: app/models.py:186
+#: app/models.py:194
 msgid "chord"
 msgstr "acorde"
 
-#: app/models.py:187
+#: app/models.py:195
 msgid "font size"
 msgstr "Tamaño de fuente"
 
-#: app/models.py:188
+#: app/models.py:196
 msgid "page break"
 msgstr "Salto de página"
 
-#: app/models.py:192
+#: app/models.py:200
 msgid "Set list song"
 msgstr "Canción por repertorio"
 
-#: app/models.py:193
+#: app/models.py:201
 msgid "Set list songs"
 msgstr "Canciones por repertorio"
 
-#: app/views.py:51
+#: app/models.py:208
+msgid "Reference"
+msgstr "Referencia"
+
+#: app/models.py:209
+msgid "Voice guide"
+msgstr "Guía de voz"
+
+#: app/models.py:210
+msgid "Rehearsal"
+msgstr "Ensayo"
+
+#: app/models.py:211
+msgid "Live"
+msgstr "En vivo"
+
+#: app/models.py:215
+msgid "Soprano"
+msgstr "Soprano"
+
+#: app/models.py:216
+msgid "Alto"
+msgstr "Contralto"
+
+#: app/models.py:217
+msgid "Tenor"
+msgstr "Tenor"
+
+#: app/models.py:218
+msgid "Bass"
+msgstr "Bajo"
+
+#: app/models.py:219
+msgid "Lead vocal"
+msgstr "Voz principal"
+
+#: app/models.py:220
+msgid "Instrument"
+msgstr "Instrumento"
+
+#: app/models.py:224
+msgid "Uploading"
+msgstr "Subiendo"
+
+#: app/models.py:225 templates/app/includes/_recording_uploader.html:40
+#: templates/app/includes/_uploader.js:25
+msgid "Ready"
+msgstr "Listo"
+
+#: app/models.py:261 app/models.py:384
+msgid "set list"
+msgstr "repertorio"
+
+#: app/models.py:265
+msgid "type"
+msgstr "tipo"
+
+#: app/models.py:268
+msgid "voice part"
+msgstr "voz"
+
+#: app/models.py:270
+msgid "notes"
+msgstr "notas"
+
+#: app/models.py:271
+msgid "recorded on"
+msgstr "grabado el"
+
+#: app/models.py:272
+msgid "file"
+msgstr "archivo"
+
+#: app/models.py:274
+msgid "original file name"
+msgstr "nombre de archivo original"
+
+#: app/models.py:276
+msgid "content type"
+msgstr "tipo de contenido"
+
+#: app/models.py:277
+msgid "size"
+msgstr "tamaño"
+
+#: app/models.py:278
+msgid "duration"
+msgstr "duración"
+
+#: app/models.py:279
+msgid "waveform"
+msgstr "forma de onda"
+
+#: app/models.py:281
+msgid "status"
+msgstr "estado"
+
+#: app/models.py:289
+msgid "uploaded by"
+msgstr "subido por"
+
+#: app/models.py:296 app/views.py:1320 templates/app/includes/_uploader.js:26
+#: templates/app/recording_form.html:22
+msgid "Recording"
+msgstr "Grabación"
+
+#: app/models.py:297 templates/app/recording_list.html:4
+#: templates/app/recording_list.html:86 templates/app/recording_list.html:101
+#: templates/app/song_detail.html:204 templates/app/song_list.html:95
+#: templates/base.html:70
+msgid "Recordings"
+msgstr "Grabaciones"
+
+#: app/models.py:355
+msgid "token"
+msgstr "token"
+
+#: app/models.py:368
+msgid "recording"
+msgstr "grabación"
+
+#: app/models.py:386
+msgid "active"
+msgstr "activo"
+
+#: app/models.py:387
+msgid "allow download"
+msgstr "permitir descarga"
+
+#: app/models.py:399 templates/app/includes/_recording_row.html:44
+#: templates/base.html:142
+msgid "Share link"
+msgstr "Compartir enlace"
+
+#: app/models.py:400
+msgid "Share links"
+msgstr "Enlaces compartidos"
+
+#: app/views.py:84
 #, python-format
 msgid "%(username)s's Organization"
 msgstr "Organización de %(username)s"
 
-#: app/views.py:59
+#: app/views.py:92
 msgid "Welcome! Your account has been created."
 msgstr "¡Bienvenido! Tu cuenta ha sido creada."
 
-#: app/views.py:115
+#: app/views.py:157
 msgid "Song created."
 msgstr "Canción creada."
 
-#: app/views.py:135
+#: app/views.py:177
 msgid "Song updated."
 msgstr "Canción actualizada."
 
-#: app/views.py:154
+#: app/views.py:196
 msgid "Song deleted."
 msgstr "Canción eliminada."
 
-#: app/views.py:182
+#: app/views.py:310
 msgid "Category created."
 msgstr "Categoría creada."
 
-#: app/views.py:198
+#: app/views.py:326
 msgid "Category updated."
 msgstr "Categoría actualizada."
 
-#: app/views.py:215
+#: app/views.py:343
 msgid "Category deleted."
 msgstr "Categoría eliminada."
 
-#: app/views.py:225
+#: app/views.py:353
 #, python-format
 msgid "This category has %(count)d song(s) that will also be deleted."
-msgstr "Esta categoría tiene %(count)d canción(es) que también serán eliminadas."
+msgstr ""
+"Esta categoría tiene %(count)d canción(es) que también serán eliminadas."
 
-#: app/views.py:249
+#: app/views.py:377
 msgid "Tag created."
 msgstr "Etiqueta creada."
 
-#: app/views.py:265
+#: app/views.py:393
 msgid "Tag updated."
 msgstr "Etiqueta actualizada."
 
-#: app/views.py:281
+#: app/views.py:409
 msgid "Tag deleted."
 msgstr "Etiqueta eliminada."
 
-#: app/views.py:328
+#: app/views.py:464
 msgid "Set list created."
 msgstr "Repertorio creado."
 
-#: app/views.py:347
+#: app/views.py:483
 msgid "Set list updated."
 msgstr "Repertorio actualizado."
 
-#: app/views.py:371
+#: app/views.py:513
 msgid "Set list deleted."
 msgstr "Repertorio eliminado."
 
-#: app/views.py:687
+#: app/views.py:900
 msgid "Organization created."
 msgstr "Organización creada."
 
-#: app/views.py:708
+#: app/views.py:921
 msgid "Organization updated."
 msgstr "Organización actualizada."
 
-#: app/views.py:741
+#: app/views.py:954
 msgid "Organization deleted."
 msgstr "Organización eliminada."
 
-#: app/views.py:750
+#: app/views.py:963
 #, python-format
 msgid "This will delete %(songs)d song(s) and %(setlists)d set list(s)."
 msgstr "Se eliminarán %(songs)d canción(es) y %(setlists)d repertorio(s)."
 
-#: app/views.py:767
+#: app/views.py:980
 #, python-format
 msgid "Switched to %(org)s."
 msgstr "Cambiado a %(org)s."
 
-#: app/views.py:808
+#: app/views.py:1021
 #, python-format
 msgid "User '%(username)s' not found."
 msgstr "Usuario '%(username)s' no encontrado."
 
-#: app/views.py:818
+#: app/views.py:1031
 #, python-format
 msgid "%(username)s added to the organization."
 msgstr "%(username)s fue agregado a la organización."
 
-#: app/views.py:823
+#: app/views.py:1036
 #, python-format
 msgid "%(username)s is already a member."
 msgstr "%(username)s ya es miembro."
 
-#: app/views.py:842
+#: app/views.py:1055
 msgid "Cannot remove the only admin."
 msgstr "No se puede eliminar al único administrador."
 
-#: app/views.py:845
+#: app/views.py:1058
 msgid "Member removed."
 msgstr "Miembro eliminado."
 
-#: app/views.py:863
+#: app/views.py:1076
 msgid "Cannot demote the only admin."
 msgstr "No se puede degradar al único administrador."
 
-#: app/views.py:871
+#: app/views.py:1084
 #, python-format
 msgid "%(username)s is now %(role)s."
 msgstr "%(username)s ahora es %(role)s."
+
+#: app/views.py:1277 app/views.py:1480
+msgid "Invalid request."
+msgstr "Solicitud inválida."
+
+#: app/views.py:1282
+msgid "Only audio files can be uploaded."
+msgstr "Solo se pueden subir archivos de audio."
+
+#: app/views.py:1290
+msgid "The file is empty."
+msgstr "El archivo está vacío."
+
+#: app/views.py:1294
+#, python-format
+msgid "The file is too large (maximum %(mb)d MB)."
+msgstr "El archivo es demasiado grande (máximo %(mb)d MB)."
+
+#: app/views.py:1306
+msgid "Invalid data."
+msgstr "Datos inválidos."
+
+#: app/views.py:1352
+msgid "Upload directly to storage."
+msgstr "Sube el archivo directamente al almacenamiento."
+
+#: app/views.py:1355
+msgid "No file received."
+msgstr "No se recibió ningún archivo."
+
+#: app/views.py:1357 app/views.py:1379
+msgid "The file is too large."
+msgstr "El archivo es demasiado grande."
+
+#: app/views.py:1375
+msgid "The file did not reach storage."
+msgstr "El archivo no llegó al almacenamiento."
+
+#: app/views.py:1414
+msgid "Recording updated."
+msgstr "Grabación actualizada."
+
+#: app/views.py:1439
+msgid "Recording deleted."
+msgstr "Grabación eliminada."
+
+#: app/views.py:1449
+msgid "The audio file will be permanently deleted."
+msgstr "El archivo de audio se eliminará de forma permanente."
 
 #: templates/app/category_form.html:4 templates/app/category_form.html:8
 msgid "Edit Category"
@@ -349,14 +555,15 @@ msgid "Name"
 msgstr "Nombre"
 
 #: templates/app/category_form.html:21 templates/app/organization_form.html:30
-#: templates/app/setlist_form.html:269 templates/app/song_form.html:228
-#: templates/app/tag_form.html:21
+#: templates/app/recording_form.html:76 templates/app/setlist_form.html:336
+#: templates/app/song_form.html:134 templates/app/tag_form.html:21
 msgid "Save Changes"
 msgstr "Guardar cambios"
 
-#: templates/app/category_form.html:22 templates/app/confirm_delete.html:28
-#: templates/app/organization_form.html:32 templates/app/setlist_form.html:271
-#: templates/app/song_form.html:230 templates/app/tag_form.html:22
+#: templates/app/category_form.html:22 templates/app/confirm_delete.html:29
+#: templates/app/organization_form.html:32
+#: templates/app/recording_form.html:77 templates/app/setlist_form.html:338
+#: templates/app/song_form.html:136 templates/app/tag_form.html:22
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -365,26 +572,27 @@ msgid "New category"
 msgstr "Nueva categoría"
 
 #: templates/app/category_list.html:22
-#: templates/app/organization_members.html:36
-#: templates/app/setlist_form.html:295 templates/app/tag_list.html:79
+#: templates/app/organization_members.html:90
+#: templates/app/setlist_form.html:370 templates/app/tag_list.html:79
 msgid "Add"
 msgstr "Agregar"
 
 #: templates/app/category_list.html:38
-#: templates/app/organization_members.html:50 templates/app/song_list.html:37
+#: templates/app/organization_members.html:104 templates/app/song_list.html:88
 msgid "Actions"
 msgstr "Acciones"
 
 #: templates/app/category_list.html:48 templates/app/organization_list.html:46
-#: templates/app/setlist_list.html:171 templates/app/song_list.html:55
-#: templates/app/tag_list.html:95
+#: templates/app/setlist_list.html:232 templates/app/song_detail.html:196
+#: templates/app/song_list.html:115 templates/app/tag_list.html:95
 msgid "Edit"
 msgstr "Editar"
 
 #: templates/app/category_list.html:51 templates/app/confirm_delete.html:4
-#: templates/app/confirm_delete.html:27 templates/app/organization_list.html:49
-#: templates/app/setlist_list.html:174 templates/app/song_list.html:58
-#: templates/app/tag_list.html:98
+#: templates/app/confirm_delete.html:28
+#: templates/app/includes/_recording_row.html:57
+#: templates/app/organization_list.html:49 templates/app/setlist_list.html:249
+#: templates/app/song_list.html:118 templates/app/tag_list.html:98
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -408,6 +616,230 @@ msgstr "¿Estás seguro de que quieres eliminar <strong>%(name)s</strong>?"
 #: templates/app/confirm_delete.html:21
 msgid "This action cannot be undone."
 msgstr "Esta acción no se puede deshacer."
+
+#: templates/app/includes/_app.js:7
+msgid "Link copied"
+msgstr "Enlace copiado"
+
+#: templates/app/includes/_app.js:8 templates/base.html:143
+msgid "Copy"
+msgstr "Copiar"
+
+#: templates/app/includes/_app.js:9
+msgid "The link was disabled. Anyone who had it can no longer listen."
+msgstr "El enlace se desactivó. Quien lo tenía ya no puede escuchar."
+
+#: templates/app/includes/_app.js:10
+msgid "Click again to disable the link for everyone"
+msgstr "Haz clic de nuevo para desactivar el enlace para todos"
+
+#: templates/app/includes/_app.js:11
+msgid "Something went wrong. Please try again."
+msgstr "Algo salió mal. Inténtalo de nuevo."
+
+#: templates/app/includes/_app.js:12 templates/app/share_detail.html:216
+msgid "Listen"
+msgstr "Escuchar"
+
+#: templates/app/includes/_player.html:2
+msgid "Audio player"
+msgstr "Reproductor de audio"
+
+#: templates/app/includes/_player.html:17
+msgid "Back 10 seconds"
+msgstr "Retroceder 10 segundos"
+
+#: templates/app/includes/_player.html:21
+msgid "Previous"
+msgstr "Anterior"
+
+#: templates/app/includes/_player.html:24 templates/app/includes/_player.js:15
+#: templates/app/includes/_recording_row.html:6
+msgid "Play"
+msgstr "Reproducir"
+
+#: templates/app/includes/_player.html:29
+msgid "Next"
+msgstr "Siguiente"
+
+#: templates/app/includes/_player.html:32
+msgid "Forward 10 seconds"
+msgstr "Adelantar 10 segundos"
+
+#: templates/app/includes/_player.html:39
+msgid "Seek"
+msgstr "Buscar posición"
+
+#: templates/app/includes/_player.html:48
+msgid "Playback speed"
+msgstr "Velocidad de reproducción"
+
+#: templates/app/includes/_player.html:49
+msgid "Repeat"
+msgstr "Repetir"
+
+#: templates/app/includes/_player.html:52
+#: templates/app/includes/_recording_row.html:32
+#: templates/app/includes/_recording_row.html:48
+#: templates/app/setlist_reader.html:1139
+msgid "Download"
+msgstr "Descargar"
+
+#: templates/app/includes/_player.html:55
+msgid "Close player"
+msgstr "Cerrar reproductor"
+
+#: templates/app/includes/_player.js:16
+msgid "Pause"
+msgstr "Pausar"
+
+#: templates/app/includes/_player.js:17
+msgid "This recording could not be played."
+msgstr "No se pudo reproducir esta grabación."
+
+#: templates/app/includes/_recording_row.html:38
+#: templates/app/setlist_list.html:226
+msgid "More actions"
+msgstr "Más acciones"
+
+#: templates/app/includes/_recording_row.html:52
+#: templates/app/recording_form.html:23
+msgid "Edit details"
+msgstr "Editar detalles"
+
+#: templates/app/includes/_recording_uploader.html:11
+msgid "Drop audio files here"
+msgstr "Arrastra archivos de audio aquí"
+
+#: templates/app/includes/_recording_uploader.html:12
+#, python-format
+msgid "MP3, M4A, WAV, OGG or FLAC · up to %(max_mb)s MB each"
+msgstr "MP3, M4A, WAV, OGG o FLAC · hasta %(max_mb)s MB cada uno"
+
+#: templates/app/includes/_recording_uploader.html:17
+msgid "Choose files"
+msgstr "Elegir archivos"
+
+#: templates/app/includes/_recording_uploader.html:19
+msgid "Record"
+msgstr "Grabar"
+
+#: templates/app/includes/_recording_uploader.html:25
+#: templates/app/includes/_uploader.js:24
+msgid "Upload all"
+msgstr "Subir todo"
+
+#: templates/app/includes/_recording_uploader.html:28
+msgid "Record audio"
+msgstr "Grabar audio"
+
+#: templates/app/includes/_recording_uploader.html:31
+msgid "Record a take"
+msgstr "Grabar una toma"
+
+#: templates/app/includes/_recording_uploader.html:32
+msgid ""
+"Uses this device's microphone, without voice filters, to capture music "
+"faithfully."
+msgstr ""
+"Usa el micrófono de este dispositivo, sin filtros de voz, para captar la "
+"música con fidelidad."
+
+#: templates/app/includes/_recording_uploader.html:34 templates/base.html:136
+msgid "Close"
+msgstr "Cerrar"
+
+#: templates/app/includes/_recording_uploader.html:45
+msgid "Start or stop recording"
+msgstr "Iniciar o detener la grabación"
+
+#: templates/app/includes/_recording_uploader.html:50
+msgid "Discard"
+msgstr "Descartar"
+
+#: templates/app/includes/_recording_uploader.html:51
+msgid "Use this take"
+msgstr "Usar esta toma"
+
+#: templates/app/includes/_uploader.js:8
+msgid "Only audio files can be uploaded:"
+msgstr "Solo se pueden subir archivos de audio:"
+
+#: templates/app/includes/_uploader.js:9
+msgid "File is too large:"
+msgstr "El archivo es demasiado grande:"
+
+#: templates/app/includes/_uploader.js:10
+msgid "Preparing…"
+msgstr "Preparando…"
+
+#: templates/app/includes/_uploader.js:11
+msgid "Finishing…"
+msgstr "Finalizando…"
+
+#: templates/app/includes/_uploader.js:12
+msgid "Uploaded"
+msgstr "Subido"
+
+#: templates/app/includes/_uploader.js:13
+msgid "Upload failed"
+msgstr "Falló la subida"
+
+#: templates/app/includes/_uploader.js:14
+msgid "Network error"
+msgstr "Error de red"
+
+#: templates/app/includes/_uploader.js:15
+msgid "Upload"
+msgstr "Subir"
+
+#: templates/app/includes/_uploader.js:16
+msgid "Retry"
+msgstr "Reintentar"
+
+#: templates/app/includes/_uploader.js:17
+#: templates/app/organization_members.html:139
+#: templates/app/setlist_form.html:394 templates/app/song_form.html:117
+msgid "Remove"
+msgstr "Quitar"
+
+#: templates/app/includes/_uploader.js:18 templates/app/recording_form.html:40
+#: templates/app/setlist_form.html:319 templates/app/song_form.html:85
+#: templates/app/song_list.html:84
+msgid "Title"
+msgstr "Título"
+
+#: templates/app/includes/_uploader.js:19 templates/app/recording_form.html:46
+msgid "Type"
+msgstr "Tipo"
+
+#: templates/app/includes/_uploader.js:20 templates/app/recording_form.html:51
+msgid "Voice part"
+msgstr "Voz"
+
+#: templates/app/includes/_uploader.js:23 templates/app/setlist_form.html:324
+msgid "Date"
+msgstr "Fecha"
+
+#: templates/app/includes/_uploader.js:27
+msgid "Take"
+msgstr "Toma"
+
+#: templates/app/includes/_uploader.js:28
+msgid "Microphone access was denied or is not available."
+msgstr "Se denegó el acceso al micrófono o no está disponible."
+
+#: templates/app/includes/_uploader.js:29
+msgid "This browser cannot record audio."
+msgstr "Este navegador no puede grabar audio."
+
+#: templates/app/includes/_uploader.js:30
+msgid "Keep this screen open while recording."
+msgstr "Mantén esta pantalla abierta mientras grabas."
+
+#: templates/app/includes/_uploader.js:31
+msgid "Uploads in progress will be lost."
+msgstr "Se perderán las subidas en curso."
 
 #: templates/app/organization_form.html:5
 #: templates/app/organization_form.html:10
@@ -435,7 +867,7 @@ msgstr "Cambiar"
 
 #: templates/app/organization_list.html:43
 #: templates/app/organization_members.html:4
-#: templates/app/organization_members.html:8
+#: templates/app/organization_members.html:62
 msgid "Members"
 msgstr "Miembros"
 
@@ -445,296 +877,481 @@ msgstr "Aún no hay organizaciones"
 
 #: templates/app/organization_list.html:61
 msgid "Create an organization to start managing your songs and set lists."
-msgstr "Crea una organización para comenzar a gestionar tus canciones y repertorios."
+msgstr ""
+"Crea una organización para comenzar a gestionar tus canciones y repertorios."
 
-#: templates/app/organization_members.html:10
+#: templates/app/organization_members.html:64
 msgid "Back to Organizations"
 msgstr "Volver a organizaciones"
 
-#: templates/app/organization_members.html:18
+#: templates/app/organization_members.html:72
 msgid "Add Member"
 msgstr "Agregar miembro"
 
-#: templates/app/organization_members.html:25
+#: templates/app/organization_members.html:79
 msgid "Search users…"
 msgstr "Buscar usuarios…"
 
-#: templates/app/organization_members.html:47
+#: templates/app/organization_members.html:101
 msgid "User"
 msgstr "Usuario"
 
-#: templates/app/organization_members.html:49
+#: templates/app/organization_members.html:103
 msgid "Joined"
 msgstr "Ingreso"
 
-#: templates/app/organization_members.html:79
+#: templates/app/organization_members.html:133
 msgid "Make member"
 msgstr "Hacer miembro"
 
-#: templates/app/organization_members.html:79
+#: templates/app/organization_members.html:133
 msgid "Make admin"
 msgstr "Hacer administrador"
 
-#: templates/app/organization_members.html:83
+#: templates/app/organization_members.html:137
 msgid "Remove this member?"
 msgstr "¿Eliminar este miembro?"
 
-#: templates/app/organization_members.html:85
-#: templates/app/setlist_form.html:325 templates/app/song_form.html:211
-msgid "Remove"
-msgstr "Quitar"
-
-#: templates/app/organization_members.html:167
+#: templates/app/organization_members.html:221
 msgid "No users found"
 msgstr "No se encontraron usuarios"
 
-#: templates/app/setlist_detail.html:202
-msgid "Songs:"
-msgstr "Canciones:"
+#: templates/app/recording_form.html:4
+msgid "Edit recording"
+msgstr "Editar grabación"
 
-#: templates/app/setlist_detail.html:208
-msgid "Font size"
-msgstr "Tamaño de fuente"
+#: templates/app/recording_form.html:18
+msgid "Back"
+msgstr "Volver"
 
-#: templates/app/setlist_detail.html:210
-msgid "Page break after this song"
-msgstr "Salto de página después de esta canción"
+#: templates/app/recording_form.html:58
+msgid "Song in the show"
+msgstr "Canción del show"
 
-#: templates/app/setlist_form.html:4 templates/app/setlist_form.html:235
-msgid "Edit Set List"
-msgstr "Editar repertorio"
+#: templates/app/recording_form.html:63
+msgid "Recorded on"
+msgstr "Fecha de grabación"
 
-#: templates/app/setlist_form.html:4 templates/app/setlist_form.html:235
-#: templates/app/setlist_list.html:118 templates/app/setlist_list.html:187
-msgid "New Set List"
-msgstr "Nuevo repertorio"
+#: templates/app/recording_form.html:69
+msgid "Notes"
+msgstr "Notas"
 
-#: templates/app/setlist_form.html:252 templates/app/song_form.html:179
-#: templates/app/song_list.html:33
-msgid "Title"
-msgstr "Título"
+#: templates/app/recording_form.html:72
+msgid "E.g. tempo, capo, who is singing, what to practise."
+msgstr "Por ejemplo: tempo, cejilla, quién canta, qué practicar."
 
-#: templates/app/setlist_form.html:257
-msgid "Date"
-msgstr "Fecha"
+#: templates/app/recording_list.html:85 templates/app/setlist_list.html:163
+#: templates/base.html:63
+msgid "Performance"
+msgstr "Presentación"
 
-#: templates/app/setlist_form.html:262
-msgid "Notation"
-msgstr "Notación"
+#: templates/app/recording_list.html:87
+msgid ""
+"References, voice guides, rehearsals and shows — everything your group has "
+"recorded, in one place."
+msgstr ""
+"Referencias, guías de voz, ensayos y shows: todo lo que grabó tu grupo, en "
+"un solo lugar."
 
-#: templates/app/setlist_form.html:269
-msgid "Create Set List"
-msgstr "Crear repertorio"
+#: templates/app/recording_list.html:93 templates/app/song_detail.html:213
+msgid "Play all"
+msgstr "Reproducir todo"
 
-#: templates/app/setlist_form.html:288 templates/app/song_list.html:18
-msgid "Search songs…"
-msgstr "Buscar canciones…"
+#: templates/app/recording_list.html:102
+msgid "Minutes of audio"
+msgstr "Minutos de audio"
 
-#: templates/app/setlist_form.html:292 templates/app/setlist_form.html:303
-#: templates/app/setlist_form.html:320 templates/app/song_list.html:35
-msgid "Key"
-msgstr "Tonalidad"
+#: templates/app/recording_list.html:103
+msgid "Songs with audio"
+msgstr "Canciones con audio"
 
-#: templates/app/setlist_form.html:304
-msgid "Font"
-msgstr "Fuente"
+#: templates/app/recording_list.html:104
+msgid "Shows recorded"
+msgstr "Shows grabados"
 
-#: templates/app/setlist_form.html:305
-msgid "Break"
-msgstr "Salto"
+#: templates/app/recording_list.html:108
+msgid "Recent shows"
+msgstr "Shows recientes"
 
-#: templates/app/setlist_form.html:334
-msgid "No songs yet. Use the form above to add songs."
-msgstr "Aún no hay canciones. Usa el formulario de arriba para agregar canciones."
+#: templates/app/recording_list.html:115
+#, python-format
+msgid "%(counter)s take"
+msgid_plural "%(counter)s takes"
+msgstr[0] "%(counter)s toma"
+msgstr[1] "%(counter)s tomas"
 
-#: templates/app/setlist_list.html:4 templates/app/setlist_list.html:115
-#: templates/base.html:727
-msgid "Set Lists"
-msgstr "Repertorios"
+#: templates/app/recording_list.html:123
+msgid "Filter by type"
+msgstr "Filtrar por tipo"
 
-#: templates/app/setlist_list.html:124
-msgid "Search set lists…"
-msgstr "Buscar repertorios…"
+#: templates/app/recording_list.html:124
+msgid "All"
+msgstr "Todas"
 
-#: templates/app/setlist_list.html:125
-msgid "Search"
-msgstr "Buscar"
+#: templates/app/recording_list.html:134
+msgid "Search by title, song or show…"
+msgstr "Buscar por título, canción o show…"
 
-#: templates/app/setlist_list.html:127
+#: templates/app/recording_list.html:136 templates/app/setlist_list.html:177
+#: templates/app/song_list.html:66
 msgid "Clear"
 msgstr "Limpiar"
 
-#: templates/app/setlist_list.html:145
-msgid "songs"
-msgstr "canciones"
+#: templates/app/recording_list.html:146
+msgid "All voices"
+msgstr "Todas las voces"
 
-#: templates/app/setlist_list.html:162
-msgid "Export"
-msgstr "Exportar"
+#: templates/app/recording_list.html:187
+msgid "Nothing matches"
+msgstr "No hay coincidencias"
 
-#: templates/app/setlist_list.html:166
+#: templates/app/recording_list.html:188
+msgid "Try another filter or search term."
+msgstr "Prueba con otro filtro o búsqueda."
+
+#: templates/app/recording_list.html:189
+msgid "Show all"
+msgstr "Ver todas"
+
+#: templates/app/recording_list.html:198 templates/app/song_detail.html:234
+msgid "No recordings yet"
+msgstr "Aún no hay grabaciones"
+
+#: templates/app/recording_list.html:199
+msgid ""
+"Open a song to upload a reference or voice guides, or open a set list to "
+"keep the recordings of a show."
+msgstr ""
+"Abre una canción para subir una referencia o guías de voz, o abre un "
+"repertorio para guardar las grabaciones de un show."
+
+#: templates/app/recording_list.html:201
+msgid "Go to songs"
+msgstr "Ir a canciones"
+
+#: templates/app/recording_list.html:202
+msgid "Go to set lists"
+msgstr "Ir a repertorios"
+
+#: templates/app/setlist_form.html:4
+msgid "Edit Set List"
+msgstr "Editar repertorio"
+
+#: templates/app/setlist_form.html:4 templates/app/setlist_form.html:290
+#: templates/app/setlist_list.html:168 templates/app/setlist_list.html:288
+msgid "New Set List"
+msgstr "Nuevo repertorio"
+
+#: templates/app/setlist_form.html:281 templates/app/setlist_form.html:289
+#: templates/app/setlist_list.html:4 templates/app/setlist_list.html:164
+#: templates/base.html:66
+msgid "Set Lists"
+msgstr "Repertorios"
+
+#: templates/app/setlist_form.html:305 templates/app/setlist_list.html:213
+#: templates/app/setlist_list.html:215 templates/app/setlist_reader.html:1019
+#: templates/app/setlist_reader.html:1022 templates/app/song_detail.html:188
+#: templates/app/song_form.html:72 templates/app/song_list.html:109
+#: templates/app/song_print.html:145
+msgid "Present"
+msgstr "Presentar"
+
+#: templates/app/setlist_form.html:329
+msgid "Notation"
+msgstr "Notación"
+
+#: templates/app/setlist_form.html:336
+msgid "Create Set List"
+msgstr "Crear repertorio"
+
+#: templates/app/setlist_form.html:346
+msgid "Set list sections"
+msgstr "Secciones del repertorio"
+
+#: templates/app/setlist_form.html:352 templates/app/setlist_list.html:236
+msgid "Show recordings"
+msgstr "Grabaciones del show"
+
+#: templates/app/setlist_form.html:363 templates/app/song_list.html:64
+msgid "Search songs…"
+msgstr "Buscar canciones…"
+
+#: templates/app/setlist_form.html:367 templates/app/setlist_form.html:378
+#: templates/app/setlist_form.html:393 templates/app/song_detail.html:172
+#: templates/app/song_list.html:86 templates/app/song_print.html:152
+msgid "Key"
+msgstr "Tonalidad"
+
+#: templates/app/setlist_form.html:403
+msgid "No songs yet. Use the form above to add songs."
+msgstr ""
+"Aún no hay canciones. Usa el formulario de arriba para agregar canciones."
+
+#: templates/app/setlist_form.html:411
+msgid ""
+"Keep a history of this show: upload the full recording or each song, and "
+"share it with the band."
+msgstr ""
+"Guarda el historial de este show: sube la grabación completa o cada canción,"
+" y compártela con la banda."
+
+#: templates/app/setlist_form.html:416
+msgid "Share show"
+msgstr "Compartir show"
+
+#: templates/app/setlist_form.html:420
+msgid "Play show"
+msgstr "Reproducir show"
+
+#: templates/app/setlist_form.html:443
+msgid ""
+"No recordings for this show yet. Upload the audio from the gig or record a "
+"take."
+msgstr ""
+"Este show todavía no tiene grabaciones. Sube el audio de la presentación o "
+"graba una toma."
+
+#: templates/app/setlist_list.html:175
+msgid "Search set lists…"
+msgstr "Buscar repertorios…"
+
+#: templates/app/setlist_list.html:200
+#, python-format
+msgid "%(counter)s song"
+msgid_plural "%(counter)s songs"
+msgstr[0] "%(counter)s canción"
+msgstr[1] "%(counter)s canciones"
+
+#: templates/app/setlist_list.html:205 templates/app/share_detail.html:209
+#: templates/app/song_detail.html:176
+#, python-format
+msgid "%(counter)s recording"
+msgid_plural "%(counter)s recordings"
+msgstr[0] "%(counter)s grabación"
+msgstr[1] "%(counter)s grabaciones"
+
+#: templates/app/setlist_list.html:221
+msgid "Share reader"
+msgstr "Compartir visor"
+
+#: templates/app/setlist_list.html:223 templates/app/song_detail.html:209
 msgid "Share"
 msgstr "Compartir"
 
-#: templates/app/setlist_list.html:185
+#: templates/app/setlist_list.html:244
+msgid "Export"
+msgstr "Exportar"
+
+#: templates/app/setlist_list.html:286
 msgid "No set lists yet"
 msgstr "Aún no hay repertorios"
 
-#: templates/app/setlist_list.html:186
+#: templates/app/setlist_list.html:287
 msgid "Create your first set list to organize songs for a performance."
-msgstr "Crea tu primer repertorio para organizar canciones para una presentación."
+msgstr ""
+"Crea tu primer repertorio para organizar canciones para una presentación."
 
-#: templates/app/setlist_list.html:204
+#: templates/app/setlist_list.html:305
 msgid "Copied!"
 msgstr "¡Copiado!"
 
-#: templates/app/setlist_reader.html:12 templates/app/setlist_reader.html:19
+#: templates/app/setlist_reader.html:12 templates/app/setlist_reader.html:18
 #, python-format
 msgid "Set list with %(count)s songs — %(date)s"
 msgstr "Repertorio con %(count)s canciones — %(date)s"
 
-#: templates/app/setlist_reader.html:645
+#: templates/app/setlist_reader.html:1014
 msgid "Back to cover"
 msgstr "Volver a la portada"
 
-#: templates/app/setlist_reader.html:656
+#: templates/app/setlist_reader.html:1024
 msgid "Fit to screen"
 msgstr "Ajustar a pantalla"
 
-#: templates/app/setlist_reader.html:658
+#: templates/app/setlist_reader.html:1027
 msgid "Fit"
 msgstr "Ajustar"
 
-#: templates/app/setlist_reader.html:662
+#: templates/app/setlist_reader.html:1029
+#: templates/app/setlist_reader.html:1032
 msgid "Chords"
 msgstr "Acordes"
 
-#: templates/app/setlist_reader.html:687
+#: templates/app/setlist_reader.html:1056
 msgid "Start"
 msgstr "Comenzar"
 
-#: templates/app/setlist_reader.html:691
+#: templates/app/setlist_reader.html:1060
 msgid "No songs in this setlist yet."
 msgstr "Aún no hay canciones en este repertorio."
 
-#: templates/app/setlist_reader.html:737
+#: templates/app/setlist_reader.html:1098
 msgid "Previous song"
 msgstr "Canción anterior"
 
-#: templates/app/setlist_reader.html:741
-msgid "Cover page"
-msgstr "Portada"
-
-#: templates/app/setlist_reader.html:746
+#: templates/app/setlist_reader.html:1102
+#: templates/app/setlist_reader.html:1124
 msgid "Song list"
 msgstr "Lista de canciones"
 
-#: templates/app/setlist_reader.html:755
+#: templates/app/setlist_reader.html:1110
 msgid "Next song"
 msgstr "Siguiente canción"
 
-#: templates/app/setlist_list.html templates/app/setlist_reader.html
-#: templates/app/setlist_form.html templates/app/song_list.html
-#: templates/app/song_form.html templates/app/song_print.html
-msgid "Present"
-msgstr "Presentar"
-
-#: templates/app/setlist_reader.html
+#: templates/app/setlist_reader.html:1127
 msgid "By stanza"
 msgstr "Por estrofas"
 
-#: templates/app/setlist_reader.html
+#: templates/app/setlist_reader.html:1130
 msgid "By lines"
 msgstr "Por líneas"
 
-#: templates/app/setlist_reader.html
+#: templates/app/setlist_reader.html:1133
 msgid "Dark"
 msgstr "Oscuro"
 
-#: templates/app/setlist_reader.html
+#: templates/app/setlist_reader.html:1136
 msgid "Light"
 msgstr "Claro"
 
-#: templates/app/setlist_reader.html
-msgid "Smaller text"
-msgstr "Texto más chico"
-
-#: templates/app/setlist_reader.html
-msgid "Larger text"
-msgstr "Texto más grande"
-
-#: templates/app/setlist_reader.html
-msgid "Download offline"
-msgstr "Descargar para usar sin conexión"
-
-#: templates/app/setlist_reader.html
-msgid "Download"
-msgstr "Descargar"
-
-#: templates/app/setlist_reader.html
+#: templates/app/setlist_reader.html:1142
 msgid "Exit presentation"
 msgstr "Salir de presentación"
 
-#: templates/app/setlist_reader.html
-msgid "Previous"
-msgstr "Anterior"
+#: templates/app/share_detail.html:11
+#, python-format
+msgid "%(counter)s recording shared by %(org)s"
+msgid_plural "%(counter)s recordings shared by %(org)s"
+msgstr[0] "%(counter)s grabación compartida por %(org)s"
+msgstr[1] "%(counter)s grabaciones compartidas por %(org)s"
 
-#: templates/app/setlist_reader.html
-msgid "Next"
-msgstr "Siguiente"
+#: templates/app/share_detail.html:193 templates/base.html:103
+msgid "Toggle dark mode"
+msgstr "Cambiar modo oscuro"
 
-#: templates/app/song_form.html:4 templates/app/song_form.html:169
-msgid "Edit Song"
-msgstr "Editar canción"
+#: templates/app/share_detail.html:202
+msgid "Show"
+msgstr "Show"
 
-#: templates/app/song_form.html:4 templates/app/song_form.html:169
-#: templates/app/song_list.html:11 templates/app/song_list.html:99
-msgid "New Song"
-msgstr "Nueva canción"
+#: templates/app/share_detail.html:203
+msgid "Rehearsal material"
+msgstr "Material de ensayo"
 
-#: templates/app/song_form.html:191
-msgid "Original Key"
-msgstr "Tonalidad original"
+#: templates/app/share_detail.html:247
+msgid "Nothing to play yet"
+msgstr "Todavía no hay nada para escuchar"
 
-#: templates/app/song_form.html:198
+#: templates/app/share_detail.html:247
+msgid "Recordings will appear here as soon as they are uploaded."
+msgstr "Las grabaciones aparecerán aquí en cuanto se suban."
+
+#: templates/app/share_detail.html:252 templates/app/song_form.html:104
 msgid "Lyrics"
 msgstr "Letra"
 
-#: templates/app/song_form.html:201
-msgid "Use ChordPro format: [Am]word [G]word. Chords go in square brackets."
-msgstr "Usa formato ChordPro: [Am]palabra [G]palabra. Los acordes van entre corchetes."
+#: templates/app/share_detail.html:259
+#, python-format
+msgid ""
+"Shared privately by %(org)s with a secret link. Please keep it within the "
+"group."
+msgstr ""
+"Compartido de forma privada por %(org)s con un enlace secreto. Por favor, no"
+" lo compartas fuera del grupo."
 
-#: templates/app/song_form.html:214
+#: templates/app/song_detail.html:235
+msgid ""
+"Upload a reference version or record voice guides so the choir can rehearse "
+"at home."
+msgstr ""
+"Sube una versión de referencia o graba guías de voz para que el coro pueda "
+"ensayar en casa."
+
+#: templates/app/song_detail.html:242
+msgid "Lyrics & chords"
+msgstr "Letra y acordes"
+
+#: templates/app/song_detail.html:243
+msgid "Chord notation"
+msgstr "Notación de acordes"
+
+#: templates/app/song_detail.html:253
+msgid "In set lists"
+msgstr "En repertorios"
+
+#: templates/app/song_form.html:4 templates/app/song_form.html:69
+msgid "Edit Song"
+msgstr "Editar canción"
+
+#: templates/app/song_form.html:4 templates/app/song_form.html:69
+#: templates/app/song_list.html:57 templates/app/song_list.html:159
+msgid "New Song"
+msgstr "Nueva canción"
+
+#: templates/app/song_form.html:97
+msgid "Original Key"
+msgstr "Tonalidad original"
+
+#: templates/app/song_form.html:107
+msgid "Use ChordPro format: [Am]word [G]word. Chords go in square brackets."
+msgstr ""
+"Usa formato ChordPro: [Am]palabra [G]palabra. Los acordes van entre "
+"corchetes."
+
+#: templates/app/song_form.html:120
 msgid "Search tags…"
 msgstr "Buscar etiquetas…"
 
-#: templates/app/song_form.html:228
+#: templates/app/song_form.html:134
 msgid "Create Song"
 msgstr "Crear canción"
 
-#: templates/app/song_form.html:237
+#: templates/app/song_form.html:143
 msgid "Preview"
 msgstr "Vista previa"
 
-#: templates/app/song_form.html:239 templates/app/song_form.html:262
+#: templates/app/song_form.html:145 templates/app/song_form.html:170
 msgid "Start typing lyrics to see a preview…"
 msgstr "Empieza a escribir la letra para ver una vista previa…"
 
-#: templates/app/song_form.html:438
+#: templates/app/song_form.html:300
 msgid "No tags found"
 msgstr "No se encontraron etiquetas"
 
-#: templates/app/song_list.html:21
+#: templates/app/song_list.html:52 templates/base.html:49
+msgid "Library"
+msgstr "Biblioteca"
+
+#: templates/app/song_list.html:72
 msgid "All categories"
 msgstr "Todas las categorías"
 
-#: templates/app/song_list.html:97
+#: templates/app/song_list.html:157
 msgid "No songs yet"
 msgstr "Aún no hay canciones"
 
-#: templates/app/song_list.html:98
+#: templates/app/song_list.html:158
 msgid "Create your first song to get started."
 msgstr "Crea tu primera canción para comenzar."
+
+#: templates/app/song_print.html:126
+msgid "Without chords"
+msgstr "Sin acordes"
+
+#: templates/app/song_print.html:128
+msgid "With chords"
+msgstr "Con acordes"
+
+#: templates/app/song_print.html:133
+msgid "English"
+msgstr "Inglés"
+
+#: templates/app/song_print.html:135
+msgid "Latin"
+msgstr "Latino"
+
+#: templates/app/song_print.html:139
+msgid "Size"
+msgstr "Tamaño"
 
 #: templates/app/tag_form.html:4 templates/app/tag_form.html:8
 msgid "Edit Tag"
@@ -752,29 +1369,41 @@ msgstr "Aún no hay etiquetas"
 msgid "Add a tag using the form above."
 msgstr "Agrega una etiqueta usando el formulario de arriba."
 
-#: templates/base.html:693
+#: templates/base.html:27
 msgid "Menu"
 msgstr "Menú"
 
-#: templates/base.html:710
-msgid "Library"
-msgstr "Biblioteca"
-
-#: templates/base.html:724
-msgid "Performance"
-msgstr "Presentación"
-
-#: templates/base.html:730
+#: templates/base.html:74
 msgid "Manage"
 msgstr "Gestión"
 
-#: templates/base.html:737
+#: templates/base.html:81
 msgid "Switch Organization"
 msgstr "Cambiar organización"
 
-#: templates/base.html:756
+#: templates/base.html:101
 msgid "Log out"
 msgstr "Cerrar sesión"
+
+#: templates/base.html:133
+msgid "Share with the band"
+msgstr "Compartir con la banda"
+
+#: templates/base.html:152
+msgid "More options"
+msgstr "Más opciones"
+
+#: templates/base.html:157
+msgid ""
+"Secret link: anyone who has it can listen and download without an account. "
+"You can disable it at any time."
+msgstr ""
+"Enlace secreto: quien lo tenga puede escuchar y descargar sin cuenta. Puedes"
+" desactivarlo cuando quieras."
+
+#: templates/base.html:159
+msgid "Disable this link"
+msgstr "Desactivar este enlace"
 
 #: templates/registration/login.html:4 templates/registration/login.html:118
 #: templates/registration/register.html:129
@@ -794,7 +1423,8 @@ msgstr "Contraseña"
 msgid "Don't have an account?"
 msgstr "¿No tienes una cuenta?"
 
-#: templates/registration/login.html:124 templates/registration/register.html:4
+#: templates/registration/login.html:124
+#: templates/registration/register.html:4
 msgid "Sign up"
 msgstr "Registrarse"
 
@@ -814,6 +1444,39 @@ msgstr "Crear cuenta"
 msgid "Already have an account?"
 msgstr "¿Ya tienes una cuenta?"
 
+#~ msgid "Songs:"
+#~ msgstr "Canciones:"
+
+#~ msgid "Font size"
+#~ msgstr "Tamaño de fuente"
+
+#~ msgid "Page break after this song"
+#~ msgstr "Salto de página después de esta canción"
+
+#~ msgid "Font"
+#~ msgstr "Fuente"
+
+#~ msgid "Break"
+#~ msgstr "Salto"
+
+#~ msgid "Search"
+#~ msgstr "Buscar"
+
+#~ msgid "songs"
+#~ msgstr "canciones"
+
+#~ msgid "Cover page"
+#~ msgstr "Portada"
+
+#~ msgid "Smaller text"
+#~ msgstr "Texto más chico"
+
+#~ msgid "Larger text"
+#~ msgstr "Texto más grande"
+
+#~ msgid "Download offline"
+#~ msgstr "Descargar para usar sin conexión"
+
 #~ msgid "No tags available."
 #~ msgstr "No hay etiquetas disponibles."
 
@@ -822,23 +1485,3 @@ msgstr "¿Ya tienes una cuenta?"
 
 #~ msgid "— Select a song —"
 #~ msgstr "— Seleccionar una canción —"
-
-#: templates/app/song_print.html
-msgid "Without chords"
-msgstr "Sin acordes"
-
-#: templates/app/song_print.html
-msgid "With chords"
-msgstr "Con acordes"
-
-#: templates/app/song_print.html
-msgid "English"
-msgstr "Inglés"
-
-#: templates/app/song_print.html
-msgid "Latin"
-msgstr "Latino"
-
-#: templates/app/song_print.html
-msgid "Size"
-msgstr "Tamaño"

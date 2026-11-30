@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Edit recording" %} — SongLib{% endblock %}
+
+{% block extra_css %}
+.recording-edit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-width: 760px;
+}
+{% endblock %}
+
+{% block content %}
+<a href="{{ next_url }}" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    {% trans "Back" %}
+</a>
+<div class="page-header">
+    <div>
+        <span class="page-eyebrow">{% trans "Recording" %}</span>
+        <h2>{% trans "Edit details" %}</h2>
+    </div>
+</div>
+
+<div class="recording-edit">
+    <div data-queue>
+        <div class="rec-list">
+            {% include "app/includes/_recording_row.html" with rec=recording show_song=True show_setlist=True next=next_url %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <div class="form-group">
+                    <label for="id_title">{% trans "Title" %}</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_kind">{% trans "Type" %}</label>
+                        {{ form.kind }}
+                        {{ form.kind.errors }}
+                    </div>
+                    <div class="form-group" id="voiceGroup">
+                        <label for="id_voice_part">{% trans "Voice part" %}</label>
+                        {{ form.voice_part }}
+                        {{ form.voice_part.errors }}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_song">{% if recording.setlist %}{% trans "Song in the show" %}{% else %}{% trans "Song" %}{% endif %}</label>
+                        {{ form.song }}
+                        {{ form.song.errors }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_recorded_at">{% trans "Recorded on" %}</label>
+                        {{ form.recorded_at }}
+                        {{ form.recorded_at.errors }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="id_notes">{% trans "Notes" %}</label>
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                    <p class="form-help">{% trans "E.g. tempo, capo, who is singing, what to practise." %}</p>
+                </div>
+                {{ form.non_field_errors }}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">{% trans "Save Changes" %}</button>
+                    <a href="{{ next_url }}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{ tracks|json_script:"editTracks" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var kind = document.getElementById('id_kind');
+    var group = document.getElementById('voiceGroup');
+    function sync() { group.style.visibility = kind.value === 'voice_guide' ? 'visible' : 'hidden'; }
+    kind.addEventListener('change', sync);
+    sync();
+})();
+</script>
+{% endblock %}

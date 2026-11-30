@@ -4,7 +4,18 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from .models import Category, Membership, Organization, SetList, SetListSong, Song, Tag, UserProfile
+from .models import (
+    Category,
+    Membership,
+    Organization,
+    Recording,
+    SetList,
+    SetListSong,
+    ShareLink,
+    Song,
+    Tag,
+    UserProfile,
+)
 
 
 class SetListSongInline(SortableTabularInline):
@@ -82,3 +93,19 @@ class SetListSongAdmin(admin.ModelAdmin):
     list_display = ('order', 'song', 'chord', 'setlist',)
     list_filter = ('song', 'setlist',)
     search_fields = ('song__title',)
+
+
+@admin.register(Recording)
+class RecordingAdmin(admin.ModelAdmin):
+    list_display = ('title', 'kind', 'voice_part', 'song', 'setlist', 'status', 'organization', 'created_at')
+    list_filter = ('kind', 'status', 'organization')
+    search_fields = ('title', 'song__title', 'setlist__title')
+    raw_id_fields = ('song', 'setlist', 'uploaded_by')
+    readonly_fields = ('peaks', 'size', 'duration', 'content_type', 'created_at')
+
+
+@admin.register(ShareLink)
+class ShareLinkAdmin(admin.ModelAdmin):
+    list_display = ('token', 'organization', 'recording', 'song', 'setlist', 'is_active', 'created_at')
+    list_filter = ('is_active', 'organization')
+    raw_id_fields = ('recording', 'song', 'setlist', 'created_by')

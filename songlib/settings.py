@@ -21,6 +21,22 @@ env = environ.Env(
     DB_PASS=(str, ""),
     DB_HOST=(str, ""),
     DB_PORT=(str, ""),
+    AWS_STORAGE_BUCKET_NAME=(str, ""),
+    AWS_ACCESS_KEY_ID=(str, ""),
+    AWS_SECRET_ACCESS_KEY=(str, ""),
+    AWS_S3_REGION_NAME=(str, "us-east-1"),
+    AWS_S3_ENDPOINT_URL=(str, ""),
+    RECORDINGS_MAX_UPLOAD_MB=(int, 300),
+    RECORDINGS_URL_EXPIRE=(int, 3600),
+    RECORDINGS_CORS_ORIGINS=(
+        list,
+        [
+            "http://localhost:*",
+            "http://127.0.0.1:*",
+            "https://*.aguara.app",
+            "https://*.kaigue.com",
+        ],
+    ),
 )
 
 
@@ -169,10 +185,38 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# ─── Media / recordings storage ─────────────────────────────────────────────
+# When AWS_STORAGE_BUCKET_NAME is set, uploaded media (recordings) live in a
+# private S3 bucket: browsers upload straight to S3 with presigned POSTs and
+# play files through short-lived presigned URLs. Without a bucket, files are
+# stored on local disk under MEDIA_ROOT (handy for development).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
+if AWS_STORAGE_BUCKET_NAME:
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID") or None
+    AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY") or None
+    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME")
+    AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL") or None
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_ADDRESSING_STYLE = "virtual"
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = True
+    AWS_S3_FILE_OVERWRITE = False
+
+RECORDINGS_MAX_UPLOAD_MB = env("RECORDINGS_MAX_UPLOAD_MB")
+RECORDINGS_URL_EXPIRE = env("RECORDINGS_URL_EXPIRE")
+RECORDINGS_CORS_ORIGINS = env("RECORDINGS_CORS_ORIGINS")
 
 # Auth
 LOGIN_URL = "/accounts/login/"

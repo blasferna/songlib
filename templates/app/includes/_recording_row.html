@@ -1,0 +1,63 @@
+{% load i18n %}{% comment %}
+One recording row. Context: rec, optional show_song, show_setlist, public, share_token,
+allow_download, next (URL to return to after edit/delete).
+{% endcomment %}{% with bars=rec.mini_bars %}
+<div class="rec-row" data-rec="{{ rec.pk }}">
+    <button type="button" class="rec-play" data-play="{{ rec.pk }}" data-tone="{{ rec.tone }}" aria-label="{% trans 'Play' %}: {{ rec.title }}">
+        <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+    </button>
+    <div class="rec-main">
+        <div class="rec-title" title="{{ rec.title }}">{{ rec.title }}</div>
+        <div class="rec-meta">
+            <span class="tone-chip" data-tone="{{ rec.tone }}">{{ rec.label }}</span>
+            {% if show_song and rec.song %}{% if public %}<span>{{ rec.song.title }}</span>{% else %}<a href="{% url 'song_detail' rec.song.pk %}">{{ rec.song.title }}</a>{% endif %}{% endif %}
+            {% if show_setlist and rec.setlist %}{% if public %}<span>{{ rec.setlist.title }}</span>{% else %}<a href="{% url 'setlist_edit' rec.setlist.pk %}?tab=recordings">{{ rec.setlist.title }}</a>{% endif %}{% endif %}
+            {% if rec.recorded_at %}<span>{{ rec.recorded_at|date:"j M Y" }}</span>{% endif %}
+        </div>
+        {% if rec.notes %}<div class="rec-notes">{{ rec.notes|truncatechars:160 }}</div>{% endif %}
+    </div>
+    <div class="rec-wave" data-seek="{{ rec.pk }}" aria-hidden="true">
+        {% if bars %}
+        <div class="rec-bars">{% for h in bars %}<i style="height:{{ h }}%"></i>{% endfor %}</div>
+        <div class="rec-bars rec-bars--played">{% for h in bars %}<i style="height:{{ h }}%"></i>{% endfor %}</div>
+        {% else %}
+        <div class="rec-line"></div>
+        <div class="rec-line rec-bars--played"></div>
+        {% endif %}
+    </div>
+    <span class="rec-duration">{{ rec.duration_display|default:"—" }}</span>
+    {% if public %}
+        {% if allow_download %}
+        <a class="btn btn-icon btn-sm" href="{% url 'share_stream' share_token rec.pk %}?download=1" title="{% trans 'Download' %}" aria-label="{% trans 'Download' %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </a>
+        {% else %}<span></span>{% endif %}
+    {% else %}
+    <details class="menu">
+        <summary class="btn btn-icon btn-sm" aria-label="{% trans 'More actions' %}">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </summary>
+        <div class="menu-list">
+            <button type="button" data-share-target="recording" data-share-id="{{ rec.pk }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                {% trans "Share link" %}
+            </button>
+            <a href="{% url 'recording_stream' rec.pk %}?download=1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                {% trans "Download" %}
+            </a>
+            <a href="{% url 'recording_edit' rec.pk %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                {% trans "Edit details" %}
+            </a>
+            <hr>
+            <a href="{% url 'recording_delete' rec.pk %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                {% trans "Delete" %}
+            </a>
+        </div>
+    </details>
+    {% endif %}
+</div>
+{% endwith %}

@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 
-from .models import Category, Organization, SetList, SetListSong, Song, Tag
+from .models import Category, Organization, Recording, SetList, SetListSong, Song, Tag
 
 
 class RegisterForm(UserCreationForm):
@@ -119,3 +119,46 @@ class MemberAddForm(forms.Form):
         label=_("Role"),
         widget=forms.Select(attrs={"class": "form-control"}),
     )
+
+
+class RecordingForm(forms.ModelForm):
+    """Recording metadata. Used for JSON upload requests and for the edit page."""
+
+    class Meta:
+        model = Recording
+        fields = ["title", "kind", "voice_part", "song", "recorded_at", "notes"]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "form-control"}),
+            "kind": forms.Select(attrs={"class": "form-control"}),
+            "voice_part": forms.Select(attrs={"class": "form-control"}),
+            "song": forms.Select(attrs={"class": "form-control"}),
+            "recorded_at": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"
+            ),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
+
+    def __init__(self, *args, organization=None, setlist=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setlist = setlist if setlist is not None else getattr(self.instance, "setlist", None)
+        self.fields["title"].required = False
+        self.fields["voice_part"].required = False
+        self.fields["voice_part"].choices = [("", _("—"))] + list(
+            self.fields["voice_part"].choices
+        )[1:]
+        songs = Song.objects.none()
+        if self.setlist is not None:
+            songs = Song.objects.filter(setlistsong__setlist=self.setlist).distinct()
+            self.fields["song"].empty_label = _("Full show")
+        elif organization is not None:
+            songs = Song.objects.filter(organization=organization)
+        self.fields["song"].queryset = songs.order_by("title")
+        self.fields["song"].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.setlist is None and not cleaned.get("song"):
+            self.add_error("song", _("Choose the song this recording belongs to."))
+        if cleaned.get("kind") != "voice_guide":
+            cleaned["voice_part"] = ""
+        return cleaned
