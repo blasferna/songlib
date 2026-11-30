@@ -10,6 +10,11 @@ SongLib is a Django web application for managing song lyrics and setlists. It su
 - **Setlist reader** — A public, offline-friendly single-page view for sharing setlists with band members.
 - **Setlist export** — Export setlists as plain-text `.txt` files, with or without chords.
 - **Printable setlist views** — Print-ready layouts with configurable page sizes (A4, Letter, Legal).
+- **Recordings** — Attach reference recordings and per-voice guides (soprano, alto, tenor, bass…) to songs, keep the recordings of every show in its set list, and record takes straight from the browser microphone.
+- **Audio player** — A persistent player bar with waveform seeking, queue, ±10 s skips, playback speed and repeat, available on every page and on lock-screen controls.
+- **Secret share links** — Share a recording, a song's material or a whole show with band/choir members who have no account; links can be disabled at any time.
+- **S3 storage** — Recordings live in a private S3 bucket (browsers upload directly with presigned URLs); local disk is used when no bucket is configured.
+- **Light & dark themes** — Follows the system preference, with a manual toggle.
 - **Categories & tags** — Organize songs by category and apply multiple tags for flexible filtering.
 - **Multi-organization support** — Create multiple organizations with admin/member roles; switch between them seamlessly.
 - **User registration & authentication** — Self-service sign-up with automatic personal organization creation.
@@ -52,3 +57,27 @@ The SongLib application is also available as a Docker image. You can pull and ru
     ```
 
 Please replace the `DB_HOST`, `DB_PASS`, and `SECRET_KEY` placeholders with your actual database host, password, and Django secret key.
+
+### Recording storage (S3)
+
+Recordings are stored in the default Django storage. Set these variables to use a private S3 bucket
+(or any S3-compatible service via `AWS_S3_ENDPOINT_URL`); leave `AWS_STORAGE_BUCKET_NAME` empty to
+store files under `media/` on local disk:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AWS_STORAGE_BUCKET_NAME` | — | Bucket name. Enables S3 storage when set. |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | — | Credentials (or use the AWS default credential chain). |
+| `AWS_S3_REGION_NAME` | `us-east-1` | Bucket region. |
+| `AWS_S3_ENDPOINT_URL` | — | Optional, for S3-compatible services (MinIO, R2…). |
+| `RECORDINGS_MAX_UPLOAD_MB` | `300` | Maximum size per recording. |
+| `RECORDINGS_URL_EXPIRE` | `3600` | Lifetime (seconds) of presigned playback URLs. |
+| `RECORDINGS_CORS_ORIGINS` | localhost + `*.aguara.app` + `*.kaigue.com` | Comma-separated origins allowed to upload from the browser. |
+
+Create and configure the bucket (idempotent: private, encrypted, CORS, multipart cleanup):
+
+```
+uv run manage.py setup_recordings_bucket
+```
+
+Optionally schedule `uv run manage.py cleanup_recordings` to remove uploads that never completed.

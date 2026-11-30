@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Recordings" %} — SongLib{% endblock %}
+
+{% block extra_css %}
+.shows-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 300px);
+    gap: 12px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    margin-bottom: 26px;
+    scroll-snap-type: x proximity;
+}
+.show-card {
+    scroll-snap-align: start;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background:
+        radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--tone-live) 10%, transparent), transparent 60%),
+        var(--surface);
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.show-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--tone-live) 35%, var(--border));
+}
+.show-date {
+    text-align: center;
+    line-height: 1;
+    min-width: 42px;
+}
+.show-date .d {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+}
+.show-date .m {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tone-live);
+    margin-top: 3px;
+}
+.show-info { min-width: 0; }
+.show-info strong {
+    display: block;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.show-info span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.library-tools {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.library-tools .search-bar { margin: 0; flex: 1 1 260px; max-width: 360px; }
+.voice-chips { margin: -4px 0 16px; }
+.voice-chips .chip { padding: 4px 11px; font-size: 0.8rem; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-eyebrow">{% trans "Performance" %}</span>
+        <h2>{% trans "Recordings" %}</h2>
+        <p class="page-lede">{% trans "References, voice guides, rehearsals and shows — everything your group has recorded, in one place." %}</p>
+    </div>
+    {% if recordings %}
+    <div class="page-header-actions">
+        <button type="button" class="btn btn-primary" data-play-all="#libraryRecordings">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+            {% trans "Play all" %}
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+{% if total %}
+<div class="stat-strip reveal">
+    <div class="stat" style="--i:0"><div class="stat-value">{{ total }}</div><div class="stat-label">{% trans "Recordings" %}</div></div>
+    <div class="stat" style="--i:1"><div class="stat-value">{{ total_minutes }}</div><div class="stat-label">{% trans "Minutes of audio" %}</div></div>
+    <div class="stat" style="--i:2"><div class="stat-value">{{ song_total }}</div><div class="stat-label">{% trans "Songs with audio" %}</div></div>
+    <div class="stat" style="--i:3"><div class="stat-value">{{ show_total }}</div><div class="stat-label">{% trans "Shows recorded" %}</div></div>
+</div>
+
+{% if shows %}
+<div class="rec-group-label">{% trans "Recent shows" %}</div>
+<div class="shows-strip">
+    {% for sl in shows %}
+    <a class="show-card" href="{% url 'setlist_edit' sl.pk %}?tab=recordings">
+        <div class="show-date"><span class="d">{{ sl.date|date:"j" }}</span><span class="m">{{ sl.date|date:"M y" }}</span></div>
+        <div class="show-info">
+            <strong>{{ sl.title }}</strong>
+            <span>{% blocktrans count counter=sl.rec_count %}{{ counter }} take{% plural %}{{ counter }} takes{% endblocktrans %}{% if sl.seconds %} · {% widthratio sl.seconds 60 1 %} min{% endif %}</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="library-tools">
+    <div class="chip-row" role="navigation" aria-label="{% trans 'Filter by type' %}">
+        <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="chip{% if not kind %} active{% endif %}">{% trans "All" %} <span class="chip-count">{{ total }}</span></a>
+        {% for k in kinds %}
+        <a href="?kind={{ k.value }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip{% if kind == k.value %} active{% endif %}">{{ k.label }} <span class="chip-count">{{ k.count }}</span></a>
+        {% endfor %}
+    </div>
+    <form class="search-bar" method="get">
+        {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+        {% if voice %}<input type="hidden" name="voice" value="{{ voice }}">{% endif %}
+        <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Search by title, song or show…' %}" enterkeyhint="search">
+            {% if q %}
+            <a href="?{% if kind %}kind={{ kind }}{% endif %}" class="search-clear-btn" title="{% trans 'Clear' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if kind == "voice_guide" %}
+<div class="chip-row voice-chips">
+    <a href="?kind=voice_guide{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip{% if not voice %} active{% endif %}">{% trans "All voices" %}</a>
+    {% for value, label in voices %}
+    <a href="?kind=voice_guide&voice={{ value }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip{% if voice == value %} active{% endif %}" data-tone="{{ value }}">{{ label }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if recordings %}
+<div id="libraryRecordings" data-queue>
+    <div class="rec-list reveal">
+        {% for rec in recordings %}
+        {% include "app/includes/_recording_row.html" with rec=rec show_song=True show_setlist=True next=request.get_full_path %}
+        {% endfor %}
+    </div>
+</div>
+{{ tracks|json_script:"libraryTracks" }}
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&kind={{ kind }}&voice={{ voice }}&q={{ q|urlencode }}">‹</a>
+    {% else %}
+    <span class="disabled">‹</span>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="active">{{ num }}</span>
+        {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <a href="?page={{ num }}&kind={{ kind }}&voice={{ voice }}&q={{ q|urlencode }}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&kind={{ kind }}&voice={{ voice }}&q={{ q|urlencode }}">›</a>
+    {% else %}
+    <span class="disabled">›</span>
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>{% trans "Nothing matches" %}</h3>
+        <p>{% trans "Try another filter or search term." %}</p>
+        <a href="{% url 'recording_list' %}" class="btn btn-outline">{% trans "Show all" %}</a>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <h3>{% trans "No recordings yet" %}</h3>
+        <p>{% trans "Open a song to upload a reference or voice guides, or open a set list to keep the recordings of a show." %}</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <a href="{% url 'song_list' %}" class="btn btn-primary">{% trans "Go to songs" %}</a>
+            <a href="{% url 'setlist_list' %}" class="btn btn-outline">{% trans "Go to set lists" %}</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

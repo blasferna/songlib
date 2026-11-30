@@ -10,12 +10,14 @@
     gap: 28px;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .form-row-setlist {
     grid-template-columns: 2fr 1fr 1fr;
 }
+
+
 
 /* Song management section */
 .songs-section h3 {
@@ -274,13 +276,34 @@
 {% endblock %}
 
 {% block content %}
+<a href="{% url 'setlist_list' %}" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    {% trans "Set Lists" %}
+</a>
 <div class="page-header">
-    <h2>{% if setlist %}{% trans "Edit Set List" %}{% else %}{% trans "New Set List" %}{% endif %}</h2>
+    <div>
+        {% if setlist %}
+        <span class="page-eyebrow">{{ setlist.date|date:"l j F Y" }}</span>
+        <h2>{{ setlist.title }}</h2>
+        {% else %}
+        <span class="page-eyebrow">{% trans "Set Lists" %}</span>
+        <h2>{% trans "New Set List" %}</h2>
+        {% endif %}
+    </div>
     {% if setlist %}
-    <div style="display:flex;gap:6px">
-        <a href="{% url 'setlist_detail' setlist.pk %}" class="btn btn-outline btn-sm">{% trans "Print" %}</a>
-        <a href="{% url 'setlist_reader' setlist.pk %}" class="btn btn-outline btn-sm">{% trans "Reader" %}</a>
-        <a href="{% url 'setlist_reader' setlist.pk %}?present=1" class="btn btn-outline btn-sm">{% trans "Present" %}</a>
+    <div class="page-header-actions">
+        <a href="{% url 'setlist_detail' setlist.pk %}" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            {% trans "Print" %}
+        </a>
+        <a href="{% url 'setlist_reader' setlist.pk %}" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            {% trans "Reader" %}
+        </a>
+        <a href="{% url 'setlist_reader' setlist.pk %}?present=1" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            {% trans "Present" %}
+        </a>
     </div>
     {% endif %}
 </div>
@@ -319,12 +342,20 @@
     </div>
 
     {% if setlist %}
-    <!-- Songs management -->
-    <div class="songs-section">
-        <h3>
+    <div>
+    <div class="tabs" role="tablist" aria-label="{% trans 'Set list sections' %}">
+        <button type="button" class="tab" role="tab" id="tab-songs" aria-controls="panel-songs" aria-selected="{% if recording_tab %}false{% else %}true{% endif %}" data-tab-param="default">
             {% trans "Songs" %}
             <span class="badge badge-muted" id="songCount">{{ setlist_songs|length }}</span>
-        </h3>
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-recordings" aria-controls="panel-recordings" aria-selected="{% if recording_tab %}true{% else %}false{% endif %}" data-tab-param="recordings">
+            {% trans "Show recordings" %}
+            <span class="badge badge-muted">{{ recordings|length }}</span>
+        </button>
+    </div>
+
+    <!-- Songs management -->
+    <div class="songs-section" id="panel-songs" role="tabpanel" aria-labelledby="tab-songs" {% if recording_tab %}hidden{% endif %}>
 
         <!-- Add song bar -->
         <div class="add-song-bar">
@@ -373,12 +404,54 @@
         </div>
         {% endif %}
     </div>
+
+    <!-- Show recordings -->
+    <div class="recordings-section" id="panel-recordings" role="tabpanel" aria-labelledby="tab-recordings" {% if not recording_tab %}hidden{% endif %}>
+        <div class="section-head">
+            <p class="page-lede" style="margin:0">{% trans "Keep a history of this show: upload the full recording or each song, and share it with the band." %}</p>
+            {% if recordings %}
+            <div class="page-header-actions">
+                <button type="button" class="btn btn-outline btn-sm{% if share_link %} is-shared{% endif %}" data-share-target="setlist" data-share-id="{{ setlist.pk }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    {% trans "Share show" %}
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-play-all="#showRecordings">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+                    {% trans "Play show" %}
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        {% include "app/includes/_recording_uploader.html" %}
+
+        {% if recordings %}
+        <div id="showRecordings" data-queue>
+            {% for rec in recordings %}
+            {% ifchanged rec.song_id %}
+            {% if not forloop.first %}</div>{% endif %}
+            <div class="rec-group-label">{% if rec.song %}<a href="{% url 'song_detail' rec.song.pk %}">{{ rec.song.title }}</a>{% else %}{% trans "Full show" %}{% endif %}</div>
+            <div class="rec-list reveal">
+            {% endifchanged %}
+            {% include "app/includes/_recording_row.html" with rec=rec next=request.get_full_path %}
+            {% if forloop.last %}</div>{% endif %}
+            {% endfor %}
+        </div>
+        {{ tracks|json_script:"showTracks" }}
+        {% else %}
+        <div class="empty-songs">
+            {% trans "No recordings for this show yet. Upload the audio from the gig or record a take." %}
+        </div>
+        {% endif %}
+    </div>
+    </div>
     {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
 {% if setlist %}
+<script>{% include "app/includes/_uploader.js" %}</script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
 (function() {

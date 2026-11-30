@@ -20,4 +20,6 @@ dependencies = [
     "typing-extensions==4.8.0",
     "whitenoise==6.6.0",
     "html2text>=2025.4.15",
+    "django-storages[s3]>=1.14.4",
+    "boto3>=1.34",
 ]

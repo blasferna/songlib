@@ -162,3 +162,5 @@ cython_debug/
 node_modules/
 test.db
 staticfiles/
+
+media/

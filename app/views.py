@@ -5,10 +5,12 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from rest_framework import viewsets
@@ -23,14 +25,38 @@ from .forms import (
     CategoryForm,
     MemberAddForm,
     OrganizationForm,
+    RecordingForm,
     RegisterForm,
     SetListForm,
     SetListSongForm,
     SongForm,
     TagForm,
 )
-from .models import Category, Membership, Organization, SetList, SetListSong, Song, Tag, UserProfile
+from .models import (
+    RECORDING_KIND_CHOICES,
+    VOICE_PART_CHOICES,
+    Category,
+    Membership,
+    Organization,
+    Recording,
+    SetList,
+    SetListSong,
+    ShareLink,
+    Song,
+    Tag,
+    UserProfile,
+    order_setlist_recordings,
+    sort_song_recordings,
+)
 from .serializers import SetListSongSerializer
+from .storage import (
+    is_s3,
+    max_upload_bytes,
+    normalize_audio_type,
+    presigned_get,
+    presigned_post,
+    ranged_file_response,
+)
 
 SUPPORTED_PAGE_SIZES = ["A4", "letter", "legal"]
 
@@ -76,7 +102,16 @@ def register_view(request):
 @login_required
 def song_list(request):
     org = request.active_organization
-    qs = Song.objects.filter(organization=org).select_related("category").prefetch_related("tags")
+    qs = (
+        Song.objects.filter(organization=org)
+        .select_related("category")
+        .prefetch_related("tags")
+        .annotate(
+            recording_count=Count(
+                "recordings", filter=Q(recordings__status="ready"), distinct=True
+            )
+        )
+    )
     q = request.GET.get("q", "").strip()
     category_id = request.GET.get("category", "")
     if q:
@@ -120,7 +155,7 @@ def song_create(request):
             song.save()
             form.save_m2m()
             messages.success(request, _("Song created."))
-            return redirect("song_list")
+            return redirect("song_detail", pk=song.pk)
     else:
         form = SongForm()
     form.fields["category"].queryset = Category.objects.filter(organization=org)
@@ -140,7 +175,7 @@ def song_edit(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, _("Song updated."))
-            return redirect("song_list")
+            return redirect("song_detail", pk=song.pk)
     else:
         form = SongForm(instance=song)
     form.fields["category"].queryset = Category.objects.filter(organization=org)
@@ -207,6 +242,53 @@ def song_print(request, pk):
             "font_size_up": min(30, font_size + 1),
             "font_size_down": max(10, font_size - 1),
             "chord_font_size": max(10, font_size - 2),
+        },
+    )
+
+
+@login_required
+def song_detail(request, pk):
+    org = request.active_organization
+    song = get_object_or_404(
+        Song.objects.select_related("category").prefetch_related("tags"),
+        pk=pk,
+        organization=org,
+    )
+    notation = request.GET.get("notation", "english")
+    if notation not in ("english", "latin"):
+        notation = "english"
+    recordings = sort_song_recordings(
+        Recording.objects.ready()
+        .filter(song=song, organization=org)
+        .select_related("setlist", "song")
+    )
+    groups = []
+    for key, label in RECORDING_KIND_CHOICES:
+        items = [r for r in recordings if r.kind == key]
+        if items:
+            groups.append({"key": key, "label": label, "recordings": items})
+    setlists = (
+        SetList.objects.filter(songs__song=song, organization=org).distinct().order_by("-date")[:8]
+    )
+    return render(
+        request,
+        "app/song_detail.html",
+        {
+            "song": song,
+            "processed_lines": process_chordpro(
+                song.lyrics,
+                original_key=song.original_key,
+                target_key=song.original_key,
+                notation=notation,
+            ),
+            "notation": notation,
+            "groups": groups,
+            "recordings": recordings,
+            "tracks": [_track(r) for r in recordings],
+            "setlists": setlists,
+            "share_link": _active_share(song=song),
+            "upload_config": _upload_config(song=song),
+            "nav_active": "songs",
         },
     )
 
@@ -345,7 +427,13 @@ def tag_delete(request, pk):
 def setlist_list(request):
     org = request.active_organization
     setlists = (
-        SetList.objects.filter(organization=org).annotate(song_count=Count("songs"))
+        SetList.objects.filter(organization=org)
+        .annotate(
+            song_count=Count("songs", distinct=True),
+            recording_count=Count(
+                "recordings", filter=Q(recordings__status="ready"), distinct=True
+            ),
+        )
         .order_by("-date")
     )
     q = request.GET.get("q", "").strip()
@@ -397,7 +485,9 @@ def setlist_edit(request, pk):
     else:
         form = SetListForm(instance=setlist)
     setlist_songs = setlist.songs.select_related("song").order_by("order")
-    all_songs = Song.objects.filter(organization=org).select_related("category").order_by("title")
+    recordings = order_setlist_recordings(
+        setlist, Recording.objects.ready().filter(setlist=setlist, organization=org)
+    )
     return render(
         request,
         "app/setlist_form.html",
@@ -405,7 +495,11 @@ def setlist_edit(request, pk):
             "form": form,
             "setlist": setlist,
             "setlist_songs": setlist_songs,
-            "all_songs": all_songs,
+            "recordings": recordings,
+            "tracks": [_track(r) for r in recordings],
+            "share_link": _active_share(setlist=setlist),
+            "upload_config": _upload_config(setlist=setlist),
+            "recording_tab": request.GET.get("tab") == "recordings",
             "nav_active": "setlists",
         },
     )
@@ -991,3 +1085,450 @@ def organization_change_role(request, pk, user_id):
         % {"username": membership.user.username, "role": membership.get_role_display()},
     )
     return redirect("organization_members", pk=pk)
+
+
+# ─── Recordings ─────────────────────────────────────────────────────────────────
+
+
+def _track(recording, src=None, download=None):
+    """Payload the audio player needs for one recording."""
+    r = recording
+    if src is None:
+        src = reverse("recording_stream", args=[r.pk])
+        download = f"{src}?download=1"
+    context = []
+    if r.song_id and r.song:
+        context.append(r.song.title)
+    if r.setlist_id and r.setlist:
+        context.append(r.setlist.title)
+    return {
+        "id": r.pk,
+        "title": r.title,
+        "label": str(r.label),
+        "tone": r.tone,
+        "context": " · ".join(context),
+        "src": src,
+        "download": download,
+        "duration": r.duration,
+        "peaks": r.peaks or [],
+    }
+
+
+def _active_share(**target):
+    return ShareLink.objects.filter(is_active=True, **target).first()
+
+
+def _upload_config(song=None, setlist=None):
+    """Everything the uploader widget needs, serialised with json_script."""
+    config = {
+        "uploadUrl": reverse("recording_upload"),
+        "maxBytes": max_upload_bytes(),
+        "song": song.pk if song else None,
+        "setlist": setlist.pk if setlist else None,
+        "defaultKind": "live" if setlist else "reference",
+        "defaultDate": (setlist.date if setlist else timezone.localdate()).isoformat(),
+        "kinds": [{"value": k, "label": str(v)} for k, v in RECORDING_KIND_CHOICES],
+        "voices": [{"value": k, "label": str(v)} for k, v in VOICE_PART_CHOICES],
+        "songs": [],
+    }
+    if setlist:
+        seen = set()
+        for sls in setlist.songs.select_related("song").order_by("order"):
+            if sls.song_id in seen:
+                continue
+            seen.add(sls.song_id)
+            config["songs"].append({"value": sls.song_id, "label": sls.song.title})
+    return config
+
+
+def _recording_home(recording):
+    if recording.setlist_id:
+        return reverse("setlist_edit", args=[recording.setlist_id]) + "?tab=recordings"
+    if recording.song_id:
+        return reverse("song_detail", args=[recording.song_id])
+    return reverse("recording_list")
+
+
+def _safe_next(request, default):
+    candidate = request.POST.get("next") or request.GET.get("next")
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return candidate
+    return default
+
+
+def _json_body(request):
+    try:
+        data = json.loads(request.body or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _clean_peaks(raw):
+    if not isinstance(raw, list):
+        return []
+    peaks = []
+    for value in raw[:2000]:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        if number != number:  # NaN
+            continue
+        peaks.append(round(min(1.0, max(0.0, number)), 3))
+    return peaks
+
+
+def _clean_duration(raw):
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if value != value or value <= 0 or value > 24 * 3600:
+        return None
+    return round(value, 2)
+
+
+def _stream_response(request, recording, download=False):
+    download_name = recording.download_name if download else None
+    if is_s3(recording.file.storage):
+        response = redirect(presigned_get(recording.file, download_name=download_name))
+        response["Cache-Control"] = "private, max-age=300"
+        return response
+    return ranged_file_response(
+        request, recording.file, recording.content_type, download_name=download_name
+    )
+
+
+@login_required
+def recording_list(request):
+    org = request.active_organization
+    base = Recording.objects.ready().filter(organization=org)
+    qs = base.select_related("song", "setlist")
+    kind = request.GET.get("kind", "")
+    if kind not in dict(RECORDING_KIND_CHOICES):
+        kind = ""
+    if kind:
+        qs = qs.filter(kind=kind)
+    voice = request.GET.get("voice", "")
+    if voice not in dict(VOICE_PART_CHOICES):
+        voice = ""
+    if voice:
+        qs = qs.filter(voice_part=voice)
+    q = request.GET.get("q", "").strip()
+    if q:
+        q_norm = _normalize_accent(q)
+        matching = [
+            r.pk
+            for r in qs
+            if q_norm in _normalize_accent(r.title)
+            or (r.song and q_norm in _normalize_accent(r.song.title))
+            or (r.setlist and q_norm in _normalize_accent(r.setlist.title))
+        ]
+        qs = qs.filter(pk__in=matching)
+    paginator = Paginator(qs.order_by("-created_at"), 40)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    kind_counts = dict(base.values_list("kind").annotate(n=Count("id")))
+    stats = base.aggregate(total=Count("id"), seconds=Sum("duration"))
+    shows = (
+        SetList.objects.filter(organization=org, recordings__status="ready")
+        .annotate(
+            rec_count=Count("recordings", filter=Q(recordings__status="ready"), distinct=True),
+            seconds=Sum("recordings__duration", filter=Q(recordings__status="ready")),
+        )
+        .order_by("-date")[:6]
+    )
+    recordings = list(page_obj.object_list)
+    return render(
+        request,
+        "app/recording_list.html",
+        {
+            "page_obj": page_obj,
+            "recordings": recordings,
+            "tracks": [_track(r) for r in recordings],
+            "kind": kind,
+            "voice": voice,
+            "q": q,
+            "kinds": [
+                {"value": k, "label": v, "count": kind_counts.get(k, 0)}
+                for k, v in RECORDING_KIND_CHOICES
+            ],
+            "voices": VOICE_PART_CHOICES,
+            "total": stats["total"] or 0,
+            "total_minutes": round((stats["seconds"] or 0) / 60),
+            "song_total": base.exclude(song=None).values("song").distinct().count(),
+            "show_total": base.exclude(setlist=None).values("setlist").distinct().count(),
+            "shows": shows,
+            "nav_active": "recordings",
+        },
+    )
+
+
+@login_required
+@require_POST
+def recording_upload(request):
+    """Register an upload and return instructions to send the file to storage."""
+    org = request.active_organization
+    data = _json_body(request)
+    if data is None:
+        return JsonResponse({"error": _("Invalid request.")}, status=400)
+
+    filename = str(data.get("filename") or "")[:255]
+    normalized = normalize_audio_type(filename, data.get("content_type"))
+    if not normalized:
+        return JsonResponse({"error": _("Only audio files can be uploaded.")}, status=400)
+    content_type, ext = normalized
+    try:
+        size = int(data.get("size") or 0)
+    except (TypeError, ValueError):
+        size = 0
+    limit = max_upload_bytes()
+    if size <= 0:
+        return JsonResponse({"error": _("The file is empty.")}, status=400)
+    if size > limit:
+        return JsonResponse(
+            {
+                "error": _("The file is too large (maximum %(mb)d MB).")
+                % {"mb": limit // (1024 * 1024)}
+            },
+            status=400,
+        )
+
+    setlist = None
+    if data.get("setlist"):
+        setlist = get_object_or_404(SetList, pk=data.get("setlist"), organization=org)
+    form = RecordingForm(data, organization=org, setlist=setlist)
+    if not form.is_valid():
+        errors = {field: [str(e) for e in errs] for field, errs in form.errors.items()}
+        first = next(iter(errors.values()))[0] if errors else _("Invalid data.")
+        return JsonResponse({"error": first, "errors": errors}, status=400)
+
+    recording = form.save(commit=False)
+    recording.organization = org
+    recording.setlist = setlist
+    recording.uploaded_by = request.user
+    recording.original_filename = filename
+    recording.content_type = content_type
+    recording.size = size
+    recording.status = "pending"
+    if not recording.title:
+        stem = filename.rsplit(".", 1)[0].strip() if filename else ""
+        recording.title = (stem or (recording.song.title if recording.song else ""))[:200] or str(
+            _("Recording")
+        )
+    if not recording.recorded_at:
+        recording.recorded_at = setlist.date if setlist else timezone.localdate()
+    recording.file.name = recording.file.field.generate_filename(recording, f"audio{ext}")
+    recording.save()
+
+    if is_s3(recording.file.storage):
+        upload = {"method": "s3", **presigned_post(recording.file.name, content_type, limit)}
+    else:
+        upload = {
+            "method": "local",
+            "url": reverse("recording_upload_local", args=[recording.pk]),
+            "fields": {},
+        }
+    return JsonResponse(
+        {
+            "id": recording.pk,
+            "upload": upload,
+            "complete_url": reverse("recording_complete", args=[recording.pk]),
+        }
+    )
+
+
+@login_required
+@require_POST
+def recording_upload_local(request, pk):
+    """Receive the file when storage is the local filesystem (development)."""
+    recording = get_object_or_404(
+        Recording, pk=pk, organization=request.active_organization, status="pending"
+    )
+    if is_s3(recording.file.storage):
+        return JsonResponse({"error": _("Upload directly to storage.")}, status=400)
+    upload = request.FILES.get("file")
+    if not upload:
+        return JsonResponse({"error": _("No file received.")}, status=400)
+    if upload.size > max_upload_bytes():
+        return JsonResponse({"error": _("The file is too large.")}, status=400)
+    storage = recording.file.storage
+    saved = storage.save(recording.file.name, upload)
+    if saved != recording.file.name:
+        recording.file.name = saved
+        recording.save(update_fields=["file"])
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def recording_complete(request, pk):
+    """Confirm the upload reached storage and store waveform/duration."""
+    recording = get_object_or_404(Recording, pk=pk, organization=request.active_organization)
+    data = _json_body(request) or {}
+    if recording.status == "pending":
+        storage = recording.file.storage
+        if not recording.file.name or not storage.exists(recording.file.name):
+            return JsonResponse({"error": _("The file did not reach storage.")}, status=400)
+        size = storage.size(recording.file.name)
+        if size > max_upload_bytes():
+            recording.delete()
+            return JsonResponse({"error": _("The file is too large.")}, status=400)
+        recording.size = size
+        recording.status = "ready"
+    duration = _clean_duration(data.get("duration"))
+    if duration:
+        recording.duration = duration
+    peaks = _clean_peaks(data.get("peaks"))
+    if peaks:
+        recording.peaks = peaks
+    recording.save()
+    return JsonResponse({"ok": True, "id": recording.pk, "track": _track(recording)})
+
+
+@login_required
+def recording_stream(request, pk):
+    recording = get_object_or_404(
+        Recording, pk=pk, organization=request.active_organization, status="ready"
+    )
+    return _stream_response(request, recording, download=request.GET.get("download") == "1")
+
+
+@login_required
+def recording_edit(request, pk):
+    org = request.active_organization
+    recording = get_object_or_404(
+        Recording.objects.select_related("song", "setlist"),
+        pk=pk,
+        organization=org,
+        status="ready",
+    )
+    next_url = _safe_next(request, _recording_home(recording))
+    if request.method == "POST":
+        form = RecordingForm(request.POST, instance=recording, organization=org)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Recording updated."))
+            return redirect(next_url)
+    else:
+        form = RecordingForm(instance=recording, organization=org)
+    return render(
+        request,
+        "app/recording_form.html",
+        {
+            "form": form,
+            "recording": recording,
+            "tracks": [_track(recording)],
+            "next_url": next_url,
+            "nav_active": "recordings",
+        },
+    )
+
+
+@login_required
+def recording_delete(request, pk):
+    recording = get_object_or_404(
+        Recording, pk=pk, organization=request.active_organization
+    )
+    next_url = _safe_next(request, _recording_home(recording))
+    if request.method == "POST":
+        recording.delete()
+        messages.success(request, _("Recording deleted."))
+        return redirect(next_url)
+    return render(
+        request,
+        "app/confirm_delete.html",
+        {
+            "object": recording,
+            "object_name": recording.title,
+            "cancel_href": next_url,
+            "next_url": next_url,
+            "warning": _("The audio file will be permanently deleted."),
+            "nav_active": "recordings",
+        },
+    )
+
+
+# ─── Share links ────────────────────────────────────────────────────────────────
+
+
+def _share_payload(request, link):
+    return {
+        "token": link.token,
+        "url": request.build_absolute_uri(reverse("share_detail", args=[link.token])),
+        "revoke_url": reverse("sharelink_revoke", args=[link.token]),
+        "title": str(link.target),
+    }
+
+
+@login_required
+@require_POST
+def sharelink_create(request):
+    org = request.active_organization
+    target = request.POST.get("target")
+    pk = request.POST.get("id")
+    if target == "recording":
+        lookup = {"recording": get_object_or_404(Recording, pk=pk, organization=org, status="ready")}
+    elif target == "song":
+        lookup = {"song": get_object_or_404(Song, pk=pk, organization=org)}
+    elif target == "setlist":
+        lookup = {"setlist": get_object_or_404(SetList, pk=pk, organization=org)}
+    else:
+        return JsonResponse({"error": _("Invalid request.")}, status=400)
+    link = ShareLink.objects.filter(organization=org, is_active=True, **lookup).first()
+    if link is None:
+        link = ShareLink.objects.create(organization=org, created_by=request.user, **lookup)
+    return JsonResponse(_share_payload(request, link))
+
+
+@login_required
+@require_POST
+def sharelink_revoke(request, token):
+    link = get_object_or_404(ShareLink, token=token, organization=request.active_organization)
+    link.is_active = False
+    link.save(update_fields=["is_active"])
+    return JsonResponse({"ok": True})
+
+
+def share_detail(request, token):
+    """Public page behind a secret link: listen (and download) shared recordings."""
+    link = get_object_or_404(
+        ShareLink.objects.select_related("organization", "recording", "song", "setlist"),
+        token=token,
+        is_active=True,
+    )
+    recordings = link.recordings()
+    tracks = []
+    for r in recordings:
+        src = reverse("share_stream", args=[token, r.pk])
+        tracks.append(_track(r, src=src, download=f"{src}?download=1" if link.allow_download else None))
+    lyrics_song = link.song or (link.recording.song if link.recording_id else None)
+    total_seconds = sum(r.duration or 0 for r in recordings)
+    response = render(
+        request,
+        "app/share_detail.html",
+        {
+            "link": link,
+            "target": link.target,
+            "target_type": link.target_type,
+            "organization": link.organization,
+            "recordings": recordings,
+            "tracks": tracks,
+            "lyrics": strip_chords(lyrics_song.lyrics) if lyrics_song else "",
+            "lyrics_song": lyrics_song,
+            "total_minutes": round(total_seconds / 60),
+        },
+    )
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def share_stream(request, token, rec_pk):
+    link = get_object_or_404(ShareLink, token=token, is_active=True)
+    recording = get_object_or_404(link.recording_queryset(), pk=rec_pk)
+    download = request.GET.get("download") == "1" and link.allow_download
+    return _stream_response(request, recording, download=download)

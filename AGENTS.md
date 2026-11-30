@@ -24,7 +24,13 @@ DB_HOST=localhost
 DB_PORT=5432
 ```
 
-For local development, SQLite is used when `DB_HOST` is empty.
+For local development, SQLite is used when `DEBUG` is on.
+
+Recordings storage (optional): set `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` and `AWS_S3_REGION_NAME` to store recordings in a private S3 bucket.
+Without a bucket, files go to `media/` on local disk. `RECORDINGS_MAX_UPLOAD_MB`,
+`RECORDINGS_URL_EXPIRE` and `RECORDINGS_CORS_ORIGINS` tune uploads. Run
+`uv run manage.py setup_recordings_bucket` to create/configure the bucket.
 
 ## Dev environment commands
 
@@ -58,7 +64,8 @@ migrations/    # Database migrations inside app/migrations/
 ```
 
 Key files:
-- `app/models.py` — `Organization`, `Membership`, `UserProfile`, `Song`, `Category`, `Tag`, `SetList`, `SetListSong`
+- `app/models.py` — `Organization`, `Membership`, `UserProfile`, `Song`, `Category`, `Tag`, `SetList`, `SetListSong`, `Recording`, `ShareLink`
+- `app/storage.py` — Storage helpers for recordings (presigned S3 POST/GET, local ranged responses, audio type validation)
 - `app/views.py` — All view functions and DRF viewsets
 - `app/chords.py` — ChordPro parsing and chord transposition logic
 - `app/forms.py` — Django forms
@@ -72,6 +79,21 @@ Key files:
 - The active organization for a user is stored in `UserProfile.active_organization`.
 - All views filter data by the current user's active organization via `app/middleware.py`.
 - `Membership` enforces roles: `admin` or `member`. Only admins can manage organization settings and members.
+- `Recording` belongs to an `Organization` and to a `Song` and/or a `SetList` (show history). Only
+  `status="ready"` recordings are listed. Files are deleted from storage by a `post_delete` signal.
+- `ShareLink` is a secret, revocable token that exposes the recordings of exactly one recording,
+  song or set list publicly (`/share/<token>/`).
+
+## Frontend conventions
+
+- Shared CSS lives in `templates/styles.css` (design tokens, light/dark themes) and
+  `templates/app/includes/_audio.css` (player, recording rows, uploader, dialogs); both are inlined
+  by `base.html`.
+- JavaScript is inlined from templates in `templates/app/includes/`: `_app.js` (toasts, theme,
+  tabs, menus, share dialog), `_player.js` (global player) and `_uploader.js` (upload + recorder).
+  These are Django templates: avoid `{{`/`{%` sequences that are not template tags.
+- Pages register playable tracks with `json_script` using an element id ending in `Tracks`, and
+  mark play buttons with `data-play="<recording id>"` inside a `[data-queue]` container.
 
 ## Testing
 

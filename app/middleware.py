@@ -17,6 +17,8 @@ EXEMPT_URL_NAMES = {
     "setlist_reader_sw",
     "song_reader",
     "song_reader_sw",
+    "share_detail",
+    "share_stream",
 }
 
 EXEMPT_URL_PREFIXES = ("/admin/", "/api/")

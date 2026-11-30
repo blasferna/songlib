@@ -4,12 +4,21 @@ asgiref==3.7.2
     # via
     #   songlib (pyproject.toml)
     #   django
+boto3==1.44.15
+    # via
+    #   songlib (pyproject.toml)
+    #   django-storages
+botocore==1.44.15
+    # via
+    #   boto3
+    #   s3transfer
 django==4.2.7
     # via
     #   songlib (pyproject.toml)
     #   django-admin-sortable2
     #   django-js-asset
     #   django-prose-editor
+    #   django-storages
     #   djangorestframework
 django-admin-sortable2==2.1.10
     # via songlib (pyproject.toml)
@@ -21,12 +30,18 @@ django-js-asset==3.1.2
     #   django-prose-editor
 django-prose-editor==0.12.0
     # via songlib (pyproject.toml)
+django-storages==1.14.6
+    # via songlib (pyproject.toml)
 djangorestframework==3.14.0
     # via songlib (pyproject.toml)
 gunicorn==21.2.0
     # via songlib (pyproject.toml)
 html2text==2025.4.15
     # via songlib (pyproject.toml)
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
 nh3==0.2.21
     # via django-prose-editor
 packaging==23.2
@@ -35,10 +50,16 @@ packaging==23.2
     #   gunicorn
 psycopg2-binary==2.9.9
     # via songlib (pyproject.toml)
+python-dateutil==2.9.0.post0
+    # via botocore
 pytz==2023.3.post1
     # via
     #   songlib (pyproject.toml)
     #   djangorestframework
+s3transfer==0.19.3
+    # via boto3
+six==1.17.0
+    # via python-dateutil
 sqlparse==0.4.4
     # via
     #   songlib (pyproject.toml)
@@ -47,5 +68,7 @@ typing-extensions==4.8.0
     # via
     #   songlib (pyproject.toml)
     #   asgiref
+urllib3==2.8.0
+    # via botocore
 whitenoise==6.6.0
     # via songlib (pyproject.toml)

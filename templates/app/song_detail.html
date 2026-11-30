@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block page_title %}{{ song.title }} — SongLib{% endblock %}
+
+{% block extra_css %}
+
+.song-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px 24px;
+    align-items: end;
+    padding-bottom: 26px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+}
+.song-hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 72px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+}
+.song-hero h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+.song-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 14px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+}
+.song-hero-meta .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.song-hero-meta svg { width: 15px; height: 15px; opacity: 0.7; }
+
+.song-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.song-sheet {
+    position: sticky;
+    top: 24px;
+}
+.sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 26px 28px 30px;
+    max-height: calc(100dvh - 200px);
+    overflow: auto;
+    background-image: linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--accent) 22%, transparent) 22px 23px, transparent 23px);
+    padding-left: 44px;
+    --chord-font-family: var(--font-mono);
+    --chord-font-size: 0.8rem;
+    --chord-font-weight: 500;
+    --chord-color: var(--accent-ink);
+    --chord-line-height: 1.35;
+    --text-font-family: var(--font-body);
+    --text-font-size: 1rem;
+    --text-line-height: 1.5;
+    --text-color: var(--text-primary);
+}
+{% include "app/includes/_chord_styles.css" %}
+
+.sheet-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+}
+.sheet-toggle a {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+.sheet-toggle a.active {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.played-in {
+    margin-top: 18px;
+}
+.played-in ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.played-in a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+.played-in a:hover { border-color: var(--accent); color: var(--accent-ink); }
+.played-in time { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+
+.rec-empty {
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.rec-empty strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+
+@media (max-width: 980px) {
+    .song-layout { grid-template-columns: 1fr; }
+    .song-sheet { position: static; }
+    .sheet { max-height: none; }
+}
+@media (max-width: 768px) {
+    .song-hero { grid-template-columns: 1fr; }
+    .sheet { padding: 20px 18px 24px 34px; background-position: -8px 0; }
+}
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'song_list' %}" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    {% trans "Songs" %}
+</a>
+
+<header class="song-hero">
+    <div>
+        <span class="page-eyebrow">{{ song.category.name }}</span>
+        <h2>{{ song.title }}</h2>
+        <div class="song-hero-meta">
+            {% if song.original_key %}
+            <span class="meta-item">{% trans "Key" %} <span class="key-chip">{{ song.original_key }}</span></span>
+            {% endif %}
+            <span class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                {% blocktrans count counter=recordings|length %}{{ counter }} recording{% plural %}{{ counter }} recordings{% endblocktrans %}
+            </span>
+            {% if song.tags.all %}
+            <span class="tags-list">
+                {% for tag in song.tags.all %}<span class="badge badge-sage">{{ tag.name }}</span>{% endfor %}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'song_reader' song.pk %}" class="btn btn-outline btn-sm" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            {% trans "Present" %}
+        </a>
+        <a href="{% url 'song_print' song.pk %}" class="btn btn-outline btn-sm" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            {% trans "Print" %}
+        </a>
+        <a href="{% url 'song_edit' song.pk %}" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            {% trans "Edit" %}
+        </a>
+    </div>
+</header>
+
+<div class="song-layout">
+    <section id="recordings" aria-labelledby="recordingsTitle">
+        <div class="section-head">
+            <h3 class="section-title" id="recordingsTitle">{% trans "Recordings" %}</h3>
+            {% if recordings %}
+            <div class="page-header-actions">
+                <button type="button" class="btn btn-outline btn-sm{% if share_link %} is-shared{% endif %}" data-share-target="song" data-share-id="{{ song.pk }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    {% trans "Share" %}
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-play-all="#songRecordings">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+                    {% trans "Play all" %}
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        {% include "app/includes/_recording_uploader.html" %}
+
+        {% if groups %}
+        <div id="songRecordings" data-queue>
+            {% for group in groups %}
+            <div class="rec-group-label">{{ group.label }}</div>
+            <div class="rec-list reveal">
+                {% for rec in group.recordings %}
+                {% include "app/includes/_recording_row.html" with rec=rec show_setlist=True next=request.get_full_path %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="rec-empty">
+            <strong>{% trans "No recordings yet" %}</strong>
+            {% trans "Upload a reference version or record voice guides so the choir can rehearse at home." %}
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="song-sheet" aria-labelledby="sheetTitle">
+        <div class="section-head">
+            <h3 class="section-title" id="sheetTitle">{% trans "Lyrics & chords" %}</h3>
+            <div class="sheet-toggle" role="group" aria-label="{% trans 'Chord notation' %}">
+                <a href="?notation=english" class="{% if notation == 'english' %}active{% endif %}">C D E</a>
+                <a href="?notation=latin" class="{% if notation == 'latin' %}active{% endif %}">Do Re Mi</a>
+            </div>
+        </div>
+        <div class="sheet">
+            {% include "app/includes/_chord_lines.html" with lines=processed_lines %}
+        </div>
+        {% if setlists %}
+        <div class="played-in">
+            <div class="rec-group-label">{% trans "In set lists" %}</div>
+            <ul>
+                {% for sl in setlists %}
+                <li><a href="{% url 'setlist_edit' sl.pk %}">{{ sl.title }} <time datetime="{{ sl.date|date:'Y-m-d' }}">{{ sl.date|date:"j M Y" }}</time></a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+{{ tracks|json_script:"songTracks" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>{% include "app/includes/_uploader.js" %}</script>
+{% endblock %}

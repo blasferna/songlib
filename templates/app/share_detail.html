@@ -1,0 +1,269 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2a2420">
+    <title>{{ target }} — {{ organization.name }}</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🎧 {{ target }}">
+    <meta property="og:description" content="{% blocktrans count counter=recordings|length with org=organization.name %}{{ counter }} recording shared by {{ org }}{% plural %}{{ counter }} recordings shared by {{ org }}{% endblocktrans %}">
+    <meta property="og:site_name" content="SongLib">
+    <script>
+        try {
+            var t = localStorage.getItem('songlib-theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include "styles.css" %}
+        {% include "app/includes/_audio.css" %}
+
+        body.share-page {
+            display: block;
+            background:
+                radial-gradient(90% 60% at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+                radial-gradient(70% 50% at -10% 30%, color-mix(in srgb, var(--sage) 10%, transparent), transparent 60%),
+                var(--canvas);
+            min-height: 100dvh;
+        }
+        body.share-page.has-player { padding-bottom: 110px; }
+
+        .share-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 28px 24px 48px;
+        }
+        .share-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 46px;
+        }
+        .share-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            color: var(--text-primary);
+        }
+        .share-brand span { color: var(--accent); }
+        .share-brand .brand-mark { width: 28px; height: 28px; }
+        .share-top .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .share-top .theme-toggle svg { width: 17px; height: 17px; }
+
+        .share-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .share-hero h1 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: clamp(2.3rem, 6vw, 3.8rem);
+            line-height: 1;
+            letter-spacing: -0.015em;
+            overflow-wrap: anywhere;
+        }
+        .share-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin-top: 14px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .share-meta span + span::before {
+            content: "·";
+            margin-right: 14px;
+            color: var(--text-muted);
+        }
+        .share-cta {
+            margin-top: 26px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-lg {
+            padding: 13px 26px;
+            font-size: 1rem;
+            border-radius: 999px;
+        }
+        .btn-lg svg { width: 18px; height: 18px; }
+
+        .hero-disc {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            position: relative;
+            background: repeating-radial-gradient(circle at 50% 50%, #191512 0 2px, #241f1b 2px 4px);
+            box-shadow: 0 24px 50px rgba(42, 36, 32, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+        .hero-disc::before {
+            content: "";
+            position: absolute;
+            inset: 33%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, #191512 0 9%, transparent 10%),
+                radial-gradient(circle at 30% 30%, #e7bd76, var(--accent) 60%, #8a5f1c);
+        }
+        .hero-disc::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0 40deg, rgba(255,255,255,0.1) 60deg, transparent 80deg 220deg, rgba(255,255,255,0.07) 240deg, transparent 260deg);
+        }
+        body.player-playing .hero-disc { animation: spin 3.2s linear infinite; }
+
+        .share-lyrics {
+            margin-top: 28px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+        .share-lyrics summary {
+            cursor: pointer;
+            padding: 14px 18px;
+            font-weight: 600;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .share-lyrics summary::-webkit-details-marker { display: none; }
+        .share-lyrics summary::after { content: "+"; font-size: 1.2rem; color: var(--text-muted); }
+        .share-lyrics[open] summary::after { content: "–"; }
+        .share-lyrics pre {
+            white-space: pre-wrap;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.6;
+            padding: 0 18px 20px;
+            color: var(--text-secondary);
+        }
+
+        .share-foot {
+            margin-top: 40px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .share-foot svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+
+        @media (max-width: 640px) {
+            .share-wrap { padding: 18px 16px 40px; }
+            .share-top { margin-bottom: 30px; }
+            .share-hero { grid-template-columns: 1fr; }
+            .hero-disc { display: none; }
+            body.share-page.has-player { padding-bottom: 176px; }
+        }
+    </style>
+</head>
+<body class="share-page">
+    <div class="share-wrap">
+        <header class="share-top">
+            <div class="share-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>Song<span>Lib</span></div>
+            </div>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="{% trans 'Toggle dark mode' %}">
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+        </header>
+
+        <section class="share-hero">
+            <div>
+                <span class="page-eyebrow">
+                    {% if target_type == "setlist" %}{% trans "Show" %} · {{ target.date|date:"j F Y" }}
+                    {% elif target_type == "song" %}{% trans "Rehearsal material" %}
+                    {% else %}{{ target.label }}{% endif %}
+                </span>
+                <h1>{{ target }}</h1>
+                <div class="share-meta">
+                    <span>{{ organization.name }}</span>
+                    <span>{% blocktrans count counter=recordings|length %}{{ counter }} recording{% plural %}{{ counter }} recordings{% endblocktrans %}</span>
+                    {% if total_minutes %}<span>{{ total_minutes }} min</span>{% endif %}
+                </div>
+                {% if recordings %}
+                <div class="share-cta">
+                    <button type="button" class="btn btn-primary btn-lg" data-play-all="#shareRecordings">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+                        {% trans "Listen" %}
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            <div class="hero-disc" aria-hidden="true"></div>
+        </section>
+
+        {% if recordings %}
+        <div id="shareRecordings" data-queue>
+            {% for rec in recordings %}
+            {% if target_type == "setlist" %}
+                {% ifchanged rec.song_id %}
+                {% if not forloop.first %}</div>{% endif %}
+                <div class="rec-group-label">{% if rec.song %}{{ rec.song.title }}{% else %}{% trans "Full show" %}{% endif %}</div>
+                <div class="rec-list reveal">
+                {% endifchanged %}
+            {% elif target_type == "song" %}
+                {% ifchanged rec.kind %}
+                {% if not forloop.first %}</div>{% endif %}
+                <div class="rec-group-label">{{ rec.get_kind_display }}</div>
+                <div class="rec-list reveal">
+                {% endifchanged %}
+            {% elif forloop.first %}
+                <div class="rec-list">
+            {% endif %}
+            {% include "app/includes/_recording_row.html" with rec=rec public=True share_token=link.token allow_download=link.allow_download %}
+            {% if forloop.last %}</div>{% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card"><div class="empty-state"><h3>{% trans "Nothing to play yet" %}</h3><p>{% trans "Recordings will appear here as soon as they are uploaded." %}</p></div></div>
+        {% endif %}
+
+        {% if lyrics %}
+        <details class="share-lyrics">
+            <summary>{% trans "Lyrics" %}{% if lyrics_song and target_type != "song" %} — {{ lyrics_song.title }}{% endif %}</summary>
+            <pre>{{ lyrics }}</pre>
+        </details>
+        {% endif %}
+
+        <footer class="share-foot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>{% blocktrans with org=organization.name %}Shared privately by {{ org }} with a secret link. Please keep it within the group.{% endblocktrans %}</span>
+        </footer>
+    </div>
+
+    {% include "app/includes/_player.html" with persist="0" standalone="1" %}
+    {{ tracks|json_script:"shareTracks" }}
+    <script>{% include "app/includes/_app.js" %}</script>
+    <script>{% include "app/includes/_player.js" %}</script>
+</body>
+</html>

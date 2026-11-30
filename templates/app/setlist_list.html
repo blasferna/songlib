@@ -7,7 +7,7 @@
 .setlist-grid {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .setlist-card {
@@ -15,42 +15,97 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow-sm);
-    padding: 24px 28px;
-    transition: all var(--transition);
-    display: flex;
+    padding: 18px 20px 18px 18px;
+    transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 16px 20px;
+    gap: 14px 20px;
 }
 
 .setlist-card:hover {
     box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.date-block {
+    width: 62px;
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.date-block .month {
+    display: block;
+    background: var(--text-primary);
+    color: var(--canvas);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 0;
+}
+
+.date-block .day {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    line-height: 1.15;
+    padding-top: 2px;
+}
+
+.date-block .year {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    padding-bottom: 4px;
+}
+
+.setlist-card.is-upcoming .date-block .month {
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .setlist-card-info {
-    flex: 1 1 220px;
     min-width: 0;
 }
 
 .setlist-card-info h3 {
-    font-family: 'DM Serif Display', Georgia, serif;
-    font-size: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
     font-weight: 400;
     color: var(--text-primary);
     margin: 0 0 6px;
+    line-height: 1.15;
+}
+
+.setlist-card-info h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.setlist-card-info h3 a:hover {
+    color: var(--accent-ink);
 }
 
 .setlist-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 16px;
-    font-size: 0.85rem;
+    gap: 8px 14px;
+    font-size: 0.84rem;
     color: var(--text-muted);
 }
 
-.setlist-meta span {
+.setlist-meta span,
+.setlist-meta a {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -60,46 +115,54 @@
 .setlist-meta svg {
     width: 14px;
     height: 14px;
-    opacity: 0.6;
+    opacity: 0.7;
 }
 
-.setlist-links {
+.setlist-meta .has-audio {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.setlist-meta .has-audio:hover {
+    text-decoration: underline;
+}
+
+.setlist-actions {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
-    flex: 1 1 auto;
+    flex-wrap: wrap;
     justify-content: flex-end;
 }
 
-.setlist-card .table-actions {
-    flex-shrink: 0;
-    display: flex;
-    gap: 4px;
-}
-
 @media (max-width: 900px) {
-    .setlist-links {
-        width: 100%;
+    .setlist-card {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .setlist-actions {
+        grid-column: 1 / -1;
         justify-content: flex-start;
     }
 }
 
 @media (max-width: 600px) {
     .setlist-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 20px;
+        padding: 16px;
+        gap: 12px 14px;
     }
-    .setlist-meta span {
-        font-size: 0.8rem;
-    }
+    .date-block { width: 54px; }
+    .date-block .day { font-size: 1.4rem; }
+    .setlist-actions .btn-label { display: none; }
 }
 {% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h2>{% trans "Set Lists" %}</h2>
+    <div>
+        <span class="page-eyebrow">{% trans "Performance" %}</span>
+        <h2>{% trans "Set Lists" %}</h2>
+    </div>
     <a href="{% url 'setlist_create' %}" class="btn btn-primary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         {% trans "New Set List" %}
@@ -119,56 +182,76 @@
 </form>
 
 {% if setlists %}
-<div class="setlist-grid">
+{% now "Y-m-d" as today %}
+<div class="setlist-grid reveal">
     {% for sl in setlists %}
-    <div class="setlist-card">
+    <article class="setlist-card{% if sl.date|date:'Y-m-d' >= today %} is-upcoming{% endif %}" style="--i:{{ forloop.counter0 }}">
+        <a class="date-block" href="{% url 'setlist_edit' sl.pk %}" aria-hidden="true" tabindex="-1">
+            <span class="month">{{ sl.date|date:"M" }}</span>
+            <span class="day">{{ sl.date|date:"j" }}</span>
+            <span class="year">{{ sl.date|date:"Y" }}</span>
+        </a>
+
         <div class="setlist-card-info">
-            <h3>{{ sl.title }}</h3>
+            <h3><a href="{% url 'setlist_edit' sl.pk %}">{{ sl.title }}</a></h3>
             <div class="setlist-meta">
                 <span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    {{ sl.date }}
-                </span>
-                <span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                    {{ sl.song_count }} {% trans "songs" %}
+                    {% blocktrans count counter=sl.song_count %}{{ counter }} song{% plural %}{{ counter }} songs{% endblocktrans %}
                 </span>
-                <span class="badge badge-muted">{% if sl.chord_notation == "latin" %}{% trans "Latin" %}{% else %}{% trans "English" %}{% endif %}</span>
+                {% if sl.recording_count %}
+                <a class="has-audio" href="{% url 'setlist_edit' sl.pk %}?tab=recordings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                    {% blocktrans count counter=sl.recording_count %}{{ counter }} recording{% plural %}{{ counter }} recordings{% endblocktrans %}
+                </a>
+                {% endif %}
+                <span class="badge badge-muted">{% if sl.chord_notation == "latin" %}Do Re Mi{% else %}C D E{% endif %}</span>
             </div>
         </div>
 
-        <div class="setlist-links">
-            <a href="{% url 'setlist_detail' sl.pk %}" class="btn btn-outline btn-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                {% trans "Print" %}
+        <div class="setlist-actions">
+            <a href="{% url 'setlist_reader' sl.pk %}?present=1" class="btn btn-outline btn-sm" title="{% trans 'Present' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span class="btn-label">{% trans "Present" %}</span>
             </a>
-            <a href="{% url 'setlist_reader' sl.pk %}" class="btn btn-outline btn-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                {% trans "Reader" %}
+            <a href="{% url 'setlist_reader' sl.pk %}" class="btn btn-outline btn-sm" title="{% trans 'Reader' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span class="btn-label">{% trans "Reader" %}</span>
             </a>
-            <a href="{% url 'setlist_reader' sl.pk %}?present=1" class="btn btn-outline btn-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                {% trans "Present" %}
-            </a>
-            <a href="{% url 'setlist_export_txt' sl.pk %}" class="btn btn-outline btn-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                {% trans "Export" %}
-            </a>
-            <button type="button" class="btn btn-outline btn-sm share-btn" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'setlist_reader' sl.pk %}" data-title="{{ sl.title }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                {% trans "Share" %}
+            <button type="button" class="btn btn-outline btn-sm share-btn" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'setlist_reader' sl.pk %}" data-title="{{ sl.title }}" title="{% trans 'Share reader' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span class="btn-label">{% trans "Share" %}</span>
             </button>
+            <details class="menu">
+                <summary class="btn btn-icon btn-sm" aria-label="{% trans 'More actions' %}">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </summary>
+                <div class="menu-list">
+                    <a href="{% url 'setlist_edit' sl.pk %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        {% trans "Edit" %}
+                    </a>
+                    <a href="{% url 'setlist_edit' sl.pk %}?tab=recordings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                        {% trans "Show recordings" %}
+                    </a>
+                    <a href="{% url 'setlist_detail' sl.pk %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        {% trans "Print" %}
+                    </a>
+                    <a href="{% url 'setlist_export_txt' sl.pk %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        {% trans "Export" %}
+                    </a>
+                    <hr>
+                    <a href="{% url 'setlist_delete' sl.pk %}" class="danger">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                        {% trans "Delete" %}
+                    </a>
+                </div>
+            </details>
         </div>
-
-        <div class="table-actions">
-            <a href="{% url 'setlist_edit' sl.pk %}" class="btn btn-icon btn-sm" title="{% trans 'Edit' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </a>
-            <a href="{% url 'setlist_delete' sl.pk %}" class="btn btn-icon btn-sm" title="{% trans 'Delete' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-            </a>
-        </div>
-    </div>
+    </article>
     {% endfor %}
 </div>
 
@@ -219,7 +302,7 @@ document.querySelectorAll('.share-btn').forEach(function(btn) {
         } else if (navigator.clipboard) {
             navigator.clipboard.writeText(url).then(function() {
                 var orig = btn.innerHTML;
-                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg> {% trans "Copied!" %}';
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> <span class="btn-label">{% trans "Copied!" %}</span>';
                 setTimeout(function() { btn.innerHTML = orig; }, 2000);
             });
         }
